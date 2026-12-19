@@ -775,9 +775,10 @@ button.bookcard:active{transform:scale(.98)}
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<audio id="vocab-audio" preload="auto" playsinline src="assets/words.mp3"></audio>
+<audio id="vocab-audio" preload="auto" playsinline></audio>
 
 <script src="books.js"></script>
+<script src="word-audio.js"></script>
 <script>
 (function(){
 'use strict';
@@ -886,8 +887,7 @@ function saveLast(pool){
   lsSet(LASTBOOKK + UID, BOOK_ID);
 }
 
-/* ── 발음 듣기 (단어별 오디오 스프라이트 + Web Speech 폴백) ── */
-const WORD_AUDIO = {"about":[0.039,0.623],"accident":[0.772,0.709],"across":[1.591,0.655],"act":[2.356,0.457],"active":[2.922,0.626],"add":[3.658,0.442],"address":[4.21,0.591],"adult":[4.911,0.527],"adventure":[5.548,0.631],"advice":[6.289,0.581],"afraid":[6.98,0.528],"again":[7.619,0.418],"age":[8.147,0.432],"ago":[8.689,0.406],"agree":[9.205,0.41],"ahead":[9.725,0.477],"air":[10.312,0.324],"airport":[10.746,0.443],"alive":[11.299,0.519],"almost":[11.928,0.555],"alone":[12.593,0.444],"along":[13.147,0.467],"already":[13.723,0.573],"also":[14.406,0.572],"amazing":[15.088,0.811],"animal":[16.009,0.508],"another":[16.627,0.493],"area":[17.23,0.511],"arm":[17.851,0.583],"around":[18.544,0.601],"arrive":[19.255,0.599],"as":[19.964,0.649],"ask":[20.723,0.48],"at":[21.313,0.581],"aunt":[22.004,0.37],"autumn":[22.484,0.661],"away":[23.255,0.484],"baby":[23.849,0.43],"back":[24.389,0.353],"background":[24.853,0.596],"balloon":[25.559,0.482],"base":[26.151,0.445],"basket":[26.706,0.442],"beach":[27.258,0.4],"beautiful":[27.767,0.704],"because":[28.581,0.733],"become":[29.423,0.601],"beef":[30.134,0.497],"begin":[30.741,0.657],"behind":[31.507,0.732],"believe":[32.349,0.679],"below":[33.138,0.539],"beside":[33.787,0.661],"between":[34.558,0.629],"bill":[35.296,0.428],"blood":[35.835,0.443],"board":[36.388,0.508],"body":[37.006,0.467],"bone":[37.583,0.483],"boring":[38.176,0.559],"both":[38.845,0.362],"bottle":[39.317,0.477],"bottom":[39.904,0.486],"bowl":[40.5,0.442],"brave":[41.052,0.561],"break":[41.723,0.374],"bridge":[42.207,0.565],"bright":[42.882,0.501],"brush":[43.493,0.529],"building":[44.131,0.517],"burn":[44.758,0.436],"busy":[45.304,0.36],"but":[45.774,0.412],"button":[46.296,0.418],"by":[46.824,0.48],"calendar":[47.414,0.689],"call":[48.212,0.565],"calm":[48.887,0.449],"camera":[49.446,0.585],"campaign":[50.141,0.644],"can":[50.895,0.516],"care":[51.521,0.513],"careful":[52.144,0.619],"carry":[52.874,0.601],"cash":[53.584,0.515],"castle":[54.21,0.567],"celebrate":[54.886,0.594],"certain":[55.59,0.543],"chance":[56.244,0.67],"change":[57.024,0.641],"cheap":[57.774,0.557],"cheer":[58.441,0.445],"cheese":[58.996,0.602],"child":[59.708,0.604],"church":[60.422,0.552],"circle":[61.084,0.451],"clean":[61.646,0.655],"clear":[62.411,0.413],"clever":[62.934,0.575],"close":[63.619,0.472],"cloth":[64.201,0.415],"cloud":[64.726,0.623],"coffee":[65.459,0.598],"cold":[66.167,0.427],"collect":[66.704,0.591],"college":[67.405,0.653],"concert":[68.168,0.463],"connect":[68.741,0.694],"contest":[69.545,0.581],"control":[70.236,0.468],"cool":[70.814,0.514],"corner":[71.438,0.592],"cost":[72.141,0.578],"country":[72.828,0.609],"couple":[73.548,0.503],"cousin":[74.161,0.593],"cover":[74.864,0.475],"create":[75.449,0.678],"creative":[76.237,0.71],"cross":[77.057,0.608],"crown":[77.775,0.551],"cry":[78.436,0.578],"culture":[79.125,0.623],"curtain":[79.857,0.607],"customer":[80.574,0.651],"daily":[81.335,0.526],"dark":[81.971,0.447],"date":[82.528,0.441],"daughter":[83.079,0.495],"death":[83.684,0.363],"decide":[84.157,0.642],"deep":[84.909,0.38],"design":[85.399,0.598],"dessert":[86.107,0.416],"dialogue":[86.634,0.659],"diary":[87.403,0.532],"die":[88.045,0.439],"different":[88.594,0.405],"dirty":[89.108,0.377],"discuss":[89.596,0.637],"dish":[90.343,0.423],"divide":[90.876,0.564],"double":[91.549,0.372],"doughnut":[92.031,0.635],"dream":[92.776,0.446],"drive":[93.332,0.542],"drop":[93.984,0.414],"dry":[94.508,0.452],"during":[95.07,0.421],"each":[95.601,0.447],"ear":[96.158,0.39],"earth":[96.659,0.425],"east":[97.194,0.414],"easy":[97.718,0.43],"empty":[98.258,0.486],"end":[98.854,0.468],"enjoy":[99.432,0.588],"enough":[100.129,0.577],"enter":[100.817,0.484],"even":[101.41,0.464],"event":[101.984,0.685],"every":[102.779,0.478],"exam":[103.367,0.611],"excited":[104.088,0.635],"expensive":[104.833,0.762],"experience":[105.705,0.851],"fact":[106.666,0.442],"fail":[107.218,0.382],"fall":[107.71,0.42],"famous":[108.24,0.55],"fan":[108.899,0.452],"fantastic":[109.462,0.76],"far":[110.332,0.457],"favorite":[110.899,0.398],"feed":[111.407,0.412],"fever":[111.93,0.463],"field":[112.502,0.676],"fight":[113.288,0.608],"file":[114.006,0.566],"fill":[114.682,0.456],"film":[115.248,0.6],"finally":[115.958,0.575],"finger":[116.644,0.522],"fire":[117.275,0.423],"fish":[117.809,0.609],"fix":[118.528,0.552],"flag":[119.19,0.48],"floor":[119.78,0.536],"focus":[120.426,0.617],"follow":[121.153,0.475],"fool":[121.738,0.422],"forest":[122.27,0.573],"forget":[122.953,0.397],"form":[123.461,0.522],"free":[124.093,0.405],"fresh":[124.608,0.475],"full":[125.194,0.425],"fun":[125.728,0.432],"future":[126.271,0.65],"gentleman":[127.03,0.574],"get":[127.715,0.462],"gift":[128.287,0.458],"giraffe":[128.855,0.555],"glad":[129.52,0.484],"glass":[130.114,0.538],"glove":[130.763,0.542],"glue":[131.414,0.422],"goal":[131.946,0.379],"god":[132.436,0.435],"gold":[132.981,0.479],"grade":[133.57,0.471],"grass":[134.151,0.515],"ground":[134.776,0.558],"group":[135.445,0.401],"grow":[135.956,0.472],"guess":[136.538,0.476],"guide":[137.123,0.441],"gum":[137.674,0.441],"gym":[138.225,0.385],"habit":[138.721,0.504],"hand":[139.335,0.495],"handsome":[139.94,0.593],"hang":[140.643,0.477],"happen":[141.229,0.541],"hard":[141.88,0.474],"hate":[142.465,0.457],"have":[143.032,0.583],"head":[143.725,0.439],"headache":[144.273,0.561],"healthy":[144.944,0.544],"hear":[145.599,0.437],"heart":[146.145,0.479],"heat":[146.734,0.436],"heavy":[147.28,0.472],"here":[147.862,0.466],"hero":[148.438,0.558],"hike":[149.106,0.445],"hill":[149.661,0.413],"history":[150.184,0.581],"hobby":[150.875,0.506],"hold":[151.491,0.485],"holiday":[152.086,0.604],"honey":[152.8,0.577],"hot":[153.487,0.662],"hour":[154.259,0.562],"however":[154.931,0.705],"human":[155.746,0.618],"hungry":[156.474,0.659],"hunt":[157.242,0.639],"hurry":[157.991,0.601],"hurt":[158.702,0.491],"husband":[159.303,0.694],"if":[160.107,0.609],"image":[160.825,0.71],"important":[161.645,0.783],"information":[162.538,0.811],"interesting":[163.46,0.919],"invite":[164.489,0.652],"island":[165.251,0.613],"job":[165.973,0.608],"keep":[166.691,0.754],"key":[167.555,0.505],"kill":[168.17,0.471],"kind":[168.751,0.422],"knife":[169.282,0.662],"lady":[170.055,0.74],"lake":[170.905,0.616],"land":[171.631,0.742],"language":[172.482,0.812],"large":[173.405,0.71],"last":[174.225,0.603],"laugh":[174.938,0.629],"lazy":[175.677,0.657],"leaf":[176.445,0.531],"leave":[177.086,0.644],"lesson":[177.84,0.584],"let":[178.534,0.567],"lie":[179.211,0.542],"life":[179.862,0.524],"light":[180.497,0.56],"like":[181.167,0.564],"little":[181.841,0.487],"local":[182.438,0.541],"look":[183.09,0.527],"lose":[183.726,0.66],"loud":[184.497,0.592],"low":[185.199,0.478],"luck":[185.787,0.479],"mad":[186.376,0.509],"magic":[186.994,0.534],"mail":[187.638,0.418],"marathon":[188.166,0.675],"mark":[188.951,0.458],"marry":[189.519,0.467],"match":[190.096,0.552],"math":[190.758,0.501],"may":[191.37,0.418],"mean":[191.898,0.508],"meat":[192.516,0.485],"medal":[193.111,0.426],"medicine":[193.647,0.627],"member":[194.384,0.465],"memory":[194.959,0.486],"middle":[195.556,0.397],"mind":[196.062,0.494],"mirror":[196.667,0.495],"miss":[197.272,0.484],"model":[197.866,0.412],"moment":[198.388,0.742],"money":[199.24,0.49],"month":[199.839,0.483],"moon":[200.432,0.508],"mouth":[201.05,0.568],"move":[201.728,0.515],"museum":[202.353,0.589],"must":[203.051,0.527],"nation":[203.688,0.587],"nature":[204.385,0.527],"near":[205.022,0.439],"neck":[205.57,0.494],"neighbor":[206.175,0.503],"nervous":[206.788,0.606],"never":[207.504,0.464],"news":[208.077,0.6],"newspaper":[208.787,0.739],"noon":[209.637,0.533],"note":[210.28,0.464],"nothing":[210.854,0.55],"nurse":[211.514,0.567],"ocean":[212.191,0.464],"of":[212.765,0.495],"often":[213.37,0.512],"oil":[213.992,0.413],"online":[214.515,0.646],"only":[215.271,0.473],"or":[215.854,0.385],"order":[216.349,0.418],"other":[216.877,0.403],"outside":[217.391,0.613],"over":[218.114,0.442],"own":[218.666,0.422],"pack":[219.198,0.442],"page":[219.751,0.526],"paint":[220.386,0.43],"paper":[220.927,0.461],"parent":[221.498,0.493],"park":[222.101,0.438],"part":[222.648,0.455],"pass":[223.213,0.512],"past":[223.836,0.523],"pay":[224.469,0.348],"perfect":[224.927,0.553],"pet":[225.59,0.45],"phone":[226.15,0.83],"pick":[227.089,0.412],"piece":[227.611,0.498],"place":[228.22,0.541],"plane":[228.87,0.459],"plant":[229.44,0.529],"point":[230.079,0.458],"poor":[230.647,0.477],"popular":[231.234,0.636],"potato":[231.981,0.587],"power":[232.678,0.516],"practice":[233.304,0.702],"prepare":[234.116,0.527],"present":[234.753,0.548],"pretty":[235.411,0.363],"price":[235.884,0.545],"prince":[236.54,0.487],"print":[237.137,0.41],"prize":[237.657,0.724],"program":[238.491,0.626],"protect":[239.227,0.552],"puzzle":[239.888,0.503],"quickly":[240.501,0.583],"quiet":[241.193,0.505],"race":[241.808,0.573],"radio":[242.491,0.63],"real":[243.231,0.466],"reason":[243.807,0.616],"recycle":[244.533,0.645],"reduce":[245.287,0.567],"remember":[245.965,0.624],"rest":[246.699,0.548],"return":[247.356,0.623],"ribbon":[248.089,0.502],"rice":[248.701,0.486],"ride":[249.297,0.582],"right":[249.989,0.468],"ring":[250.567,0.493],"river":[251.17,0.51],"road":[251.79,0.541],"rock":[252.442,0.453],"rule":[253.005,0.489],"ruler":[253.603,0.492],"safe":[254.206,0.705],"sale":[255.02,0.638],"salt":[255.768,0.599],"same":[256.476,0.865],"sand":[257.451,0.539],"save":[258.1,0.588],"scared":[258.798,0.632],"score":[259.539,0.6],"secret":[260.249,0.646],"see":[261.005,0.588],"send":[261.703,0.536],"set":[262.349,0.485],"shape":[262.944,0.488],"share":[263.543,0.543],"ship":[264.196,0.401],"shock":[264.707,0.473],"shop":[265.29,0.453],"shoulder":[265.853,0.554],"shout":[266.517,0.482],"show":[267.109,0.524],"shy":[267.742,0.548],"side":[268.4,0.562],"simple":[269.072,0.482],"size":[269.664,0.511],"skin":[270.285,0.433],"sleepy":[270.828,0.431],"slow":[271.369,0.335],"smart":[271.813,0.476],"smile":[272.4,0.434],"snow":[272.944,0.464],"soft":[273.518,0.496],"sometimes":[274.124,0.708],"soon":[274.942,0.397],"soup":[275.449,0.372],"sour":[275.931,0.44],"south":[276.481,0.493],"space":[277.084,0.5],"special":[277.693,0.471],"speed":[278.275,0.439],"spend":[278.824,0.491],"spicy":[279.424,0.519],"spoon":[280.053,0.433],"sport":[280.597,0.465],"stage":[281.172,0.486],"stair":[281.768,0.652],"station":[282.53,0.673],"still":[283.313,0.531],"stone":[283.955,0.607],"straight":[284.672,0.607],"strange":[285.389,0.787],"street":[286.285,0.643],"strong":[287.038,0.677],"subject":[287.826,0.746],"subway":[288.681,0.626],"suddenly":[289.417,0.638],"sugar":[290.165,0.544],"sweet":[290.819,0.579],"tail":[291.508,0.425],"take":[292.043,0.434],"taste":[292.587,0.551],"than":[293.249,0.478],"then":[293.837,0.421],"thing":[294.368,0.459],"thirsty":[294.937,0.553],"throw":[295.601,0.45],"ticket":[296.161,0.498],"tie":[296.769,0.515],"time":[297.394,0.499],"tip":[298.003,0.561],"title":[298.674,0.513],"to":[299.298,0.487],"tonight":[299.895,0.536],"tooth":[300.541,0.492],"tour":[301.143,0.452],"tower":[301.706,0.455],"traditional":[302.271,0.648],"train":[303.029,0.433],"trash":[303.572,0.659],"truck":[304.34,0.483],"true":[304.933,0.45],"try":[305.494,0.482],"turn":[306.086,0.476],"twin":[306.673,0.521],"type":[307.304,0.472],"ugly":[307.885,0.484],"uniform":[308.479,0.629],"unique":[309.219,0.516],"useful":[309.845,0.571],"usually":[310.526,0.749],"vacation":[311.385,0.845],"view":[312.34,0.425],"village":[312.875,0.666],"voice":[313.651,0.569],"volunteer":[314.329,0.728],"wake":[315.167,0.448],"wall":[315.725,0.435],"want":[316.271,0.542],"war":[316.923,0.514],"waste":[317.547,0.601],"watch":[318.257,0.572],"water":[318.94,0.499],"watermelon":[319.549,0.736],"wave":[320.395,0.583],"way":[321.088,0.41],"weight":[321.608,0.534],"well":[322.252,0.42],"why":[322.782,0.495],"wife":[323.387,0.508],"wish":[324.004,0.476],"without":[324.591,0.57],"woman":[325.27,0.489],"wonderful":[325.869,0.655],"wood":[326.634,0.433],"worry":[327.178,0.507],"year":[327.795,0.524],"young":[328.429,0.546]};
+/* ── 발음 듣기 (단어별 개별 MP3 base64 + Web Speech 폴백) ── */
 const SPEAK_SVG = '<svg class="wv" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.3" y="8.5" width="1.8" height="7" rx="0.9"/><rect x="3" y="5.5" width="1.8" height="13" rx="0.9"/><rect x="5.7" y="7" width="1.8" height="10" rx="0.9"/><rect x="8.4" y="5.5" width="1.8" height="13" rx="0.9"/><rect x="11.1" y="2.5" width="1.8" height="19" rx="0.9"/><rect x="13.8" y="1" width="1.8" height="22" rx="0.9"/><rect x="16.5" y="4" width="1.8" height="16" rx="0.9"/><rect x="19.2" y="8" width="1.8" height="8" rx="0.9"/><rect x="21.9" y="8.5" width="1.8" height="7" rx="0.9"/></svg>';
 const MARK_SVG = '<svg class="bmi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16.2 4.5 20.5V5A1.5 1.5 0 0 1 6 3.5z"/></svg>';
 let EN_VOICES = [];
@@ -940,208 +940,73 @@ function speakWithSynth(text){
     synth.speak(u);
   }catch(e){ /* 발음을 지원하지 않는 환경에서도 앱은 그대로 동작 */ }
 }
-/* 단어 오디오 스프라이트 재생: words.mp3 안의 [start, start+dur] 구간만 재생
- * 1순위 Web Audio API(AudioContext + AudioBufferSourceNode): 시킹 지연 0ms, 연속·반복 클릭에도 끊김 없음
- * 2순위 <audio> 요소: 시킹이 늦어도 실제 currentTime이 끝 위치(endPos)에 닿았을 때만 정지 (고정 dur 타이머로 자르지 않음)
- * 3순위 Web Speech API 합성음 */
-let AUDIO_TIMER = 0, AUDIO_POLL = 0, AUDIO_TOKEN = 0, AUDIO_BTN = null, AUDIO_END = 0, AUDIO_PENDING = -1, AUDIO_STARTPOS = 0, AUDIO_NEAR = false;
-
-/* ── Web Audio 경로 ── */
-let WA_CTOR = null, WA_CTX = null, WA_BUFFER = null, WA_LOADING = false, WA_LOAD_FAILED = false;
-let WA_NODE = null, WA_TOKEN = 0, WA_MARK_TIMER = 0;
-(function detectWebAudio(){
-  try{
-    const C = (typeof AudioContext !== 'undefined' && AudioContext) ? AudioContext
-            : ((typeof webkitAudioContext !== 'undefined' && webkitAudioContext) ? webkitAudioContext : null);
-    if(C && typeof fetch === 'function' && typeof Promise !== 'undefined') WA_CTOR = C;
-  }catch(e){ WA_CTOR = null; }
-})();
-function resumeWebAudio(){
-  if(!WA_CTX) return;
-  try{
-    if(WA_CTX.state !== 'running'){
-      const r = WA_CTX.resume();
-      if(r && typeof r.catch === 'function') r.catch(function(){});
-    }
-  }catch(e){}
-}
-function ensureWebAudio(){
-  if(!WA_CTOR || WA_LOADING || WA_BUFFER || WA_LOAD_FAILED) return;
-  WA_LOADING = true;
-  try{
-    if(!WA_CTX) WA_CTX = new WA_CTOR();
-    resumeWebAudio();
-  }catch(e){ WA_LOADING = false; WA_LOAD_FAILED = true; return; }
-  let req = null;
-  try{ req = fetch('assets/words.mp3'); }catch(e){ WA_LOADING = false; WA_LOAD_FAILED = true; return; }
-  Promise.resolve(req).then(function(res){
-    if(!res || (typeof res.ok === 'boolean' && !res.ok)) throw new Error('words.mp3 ' + (res ? res.status : 'error'));
-    return res.arrayBuffer();
-  }).then(function(arr){
-    return new Promise(function(resolve, reject){
-      let done = false;
-      const ok = function(b){ if(done) return; done = true; resolve(b); };
-      const fail = function(err){ if(done) return; done = true; reject(err); };
-      try{
-        const ret = WA_CTX.decodeAudioData(arr, ok, fail);
-        if(ret && typeof ret.then === 'function') ret.then(ok, fail);
-      }catch(e){ fail(e); }
-    });
-  }).then(function(decoded){
-    WA_BUFFER = decoded;
-    WA_LOADING = false;
-  }).catch(function(){
-    WA_LOADING = false;
-    WA_LOAD_FAILED = true;
-  });
-}
-function stopWebAudioNode(){
-  WA_TOKEN++;
-  if(WA_MARK_TIMER){ clearTimeout(WA_MARK_TIMER); WA_MARK_TIMER = 0; }
-  if(WA_NODE){
-    try{ WA_NODE.onended = null; }catch(e){}
-    try{ WA_NODE.stop(); }catch(e){}
-    try{ WA_NODE.disconnect(); }catch(e){}
-    WA_NODE = null;
-  }
-}
-function playWithWebAudio(seg, btn){
-  if(!WA_CTX || !WA_BUFFER) return false;
-  try{
-    const start = Math.max(0, seg[0] - 0.02);
-    const dur = seg[1] + 0.10;
-    if(start >= WA_BUFFER.duration) return false;
-    /* 이전 <audio> 재생이나 감시가 남아 있지 않도록 정리 */
-    AUDIO_TOKEN++;
-    clearAudioWatchers();
-    AUDIO_END = 0; AUDIO_PENDING = -1; AUDIO_NEAR = false;
-    const el = vocabAudioEl();
-    if(el){ try{ el.pause(); }catch(e){} }
-    stopWebAudioNode();
-    resumeWebAudio();
-    const node = WA_CTX.createBufferSource();
-    node.buffer = WA_BUFFER;
-    node.connect(WA_CTX.destination);
-    const token = ++WA_TOKEN;
-    node.onended = function(){
-      if(token !== WA_TOKEN) return;
-      WA_NODE = null;
-      if(WA_MARK_TIMER){ clearTimeout(WA_MARK_TIMER); WA_MARK_TIMER = 0; }
-      clearSpeakMark();
-    };
-    WA_NODE = node;
-    clearSpeakMark();
-    if(btn){ btn.classList.add('playing'); AUDIO_BTN = btn; }
-    /* 컨텍스트가 잠깐 멈춰도 표시가 남지 않도록 안전 해제 */
-    WA_MARK_TIMER = setTimeout(function(){
-      if(token !== WA_TOKEN) return;
-      WA_MARK_TIMER = 0;
-      clearSpeakMark();
-    }, Math.round(dur * 1000) + 500);
-    node.start(0, start, dur);
-    return true;
-  }catch(e){
-    stopWebAudioNode();
-    return false;
-  }
-}
-
-/* ── <audio> 폴백 경로 ── */
+/* ── 단어별 개별 MP3 재생 (word-audio.js의 window.WORD_B64[단어] = 단어 하나짜리 MP3 base64) ──
+ * <audio> 요소의 src만 "data:audio/mpeg;base64,..."로 바꿔 play()하고,
+ * 파일이 끝나면 ended 이벤트에서 표시만 끈다. currentTime 시킹·구간 타이머·Range 요청이 전혀 없다.
+ * 재생 속도는 0.94배로 약간 여유 있게. data: 주소가 막히면 Blob 주소로 한 번 더 시도하고,
+ * 그래도 안 되면 Web Speech API로 대신 읽는다. */
+const SPEAK_RATE = 0.94;
+const WORD_B64 = (typeof window !== 'undefined' && window.WORD_B64) ? window.WORD_B64 : {};
+let AUDIO_TOKEN = 0, AUDIO_BTN = null, AUDIO_BLOB_URL = '', AUDIO_BLOB_TOKEN = -1;
 function vocabAudioEl(){ return $('vocab-audio'); }
 function clearSpeakMark(){ if(AUDIO_BTN){ try{ AUDIO_BTN.classList.remove('playing'); }catch(e){} AUDIO_BTN = null; } }
-function clearAudioWatchers(){
-  if(AUDIO_TIMER){ clearTimeout(AUDIO_TIMER); AUDIO_TIMER = 0; }
-  if(AUDIO_POLL){ clearInterval(AUDIO_POLL); AUDIO_POLL = 0; }
-}
-/* <audio> 구간 끝 판정: 시킹이 반영되기 전의 예전 위치로 조기 정지하지 않도록, 시작 위치 근처를 지난 뒤부터 끝을 본다 */
-function checkAudioElEnd(a, token){
-  if(token !== AUDIO_TOKEN) return;
-  const ct = a.currentTime;
-  if(!AUDIO_NEAR && ct >= AUDIO_STARTPOS - 0.05 && ct < AUDIO_END) AUDIO_NEAR = true;
-  if(AUDIO_NEAR && AUDIO_END > 0 && ct >= AUDIO_END) stopAudioElAtEnd(a, token);
-}
-function stopAudioElAtEnd(a, token){
-  if(token !== AUDIO_TOKEN) return;
-  AUDIO_TOKEN++;
-  clearAudioWatchers();
-  AUDIO_END = 0; AUDIO_PENDING = -1; AUDIO_NEAR = false;
-  try{ a.pause(); }catch(e){}
-  clearSpeakMark();
-}
 function stopWordAudio(){
   AUDIO_TOKEN++;
-  clearAudioWatchers();
-  AUDIO_END = 0; AUDIO_PENDING = -1; AUDIO_NEAR = false;
   const a = vocabAudioEl();
   if(a){ try{ a.pause(); }catch(e){} }
-  stopWebAudioNode();
   clearSpeakMark();
 }
-(function initAudio(){
-  const a = vocabAudioEl();
-  if(a){
-    a.addEventListener('loadedmetadata', function(){
-      if(AUDIO_PENDING >= 0){ const p = AUDIO_PENDING; AUDIO_PENDING = -1; try{ a.currentTime = p; }catch(e){} }
-    });
-    a.addEventListener('timeupdate', function(){
-      if(AUDIO_END > 0){ checkAudioElEnd(a, AUDIO_TOKEN); }
-    });
-    a.addEventListener('ended', function(){
-      if(AUDIO_END > 0){ stopAudioElAtEnd(a, AUDIO_TOKEN); }
-    });
-  }
-  /* 첫 사용자 탭에서 Web Audio 컨텍스트를 깨워 두고 words.mp3 디코딩을 시작 (iOS 제스처 정책) */
+function b64ToBlobUrl(b64){
   try{
-    if(typeof document !== 'undefined' && document.addEventListener){
-      const warm = function(){
-        try{ document.removeEventListener('pointerdown', warm, true); }catch(e){}
-        if(WA_CTOR && !WA_LOAD_FAILED) ensureWebAudio();
-      };
-      document.addEventListener('pointerdown', warm, true);
-    }
-  }catch(e){}
-})();
-function playWithAudioEl(a, text, seg, btn){
-  stopWordAudio();
-  const token = AUDIO_TOKEN;
-  const startPos = Math.max(0, seg[0] - 0.02);
-  const endPos = seg[0] + seg[1] + 0.09;
-  AUDIO_END = endPos;
-  if(a.readyState === 0){ try{ a.load(); }catch(e){} }
-  AUDIO_STARTPOS = startPos; AUDIO_NEAR = false;
-  if(a.readyState >= 1){
-    try{ a.currentTime = startPos; }catch(e){ AUDIO_PENDING = startPos; }
-  } else {
-    AUDIO_PENDING = startPos;
+    const bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+    for(let i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u8], { type:'audio/mpeg' }));
+  }catch(e){ return ''; }
+}
+function failWordAudio(a, text, b64, token, triedBlob){
+  if(token !== AUDIO_TOKEN) return;
+  if(!triedBlob && AUDIO_BLOB_TOKEN !== token){
+    /* data: 주소를 막는 환경이면 같은 바이트를 Blob 주소로 한 번 더 시도 */
+    AUDIO_BLOB_TOKEN = token;
+    if(AUDIO_BLOB_URL){ try{ URL.revokeObjectURL(AUDIO_BLOB_URL); }catch(e){} AUDIO_BLOB_URL = ''; }
+    const url = b64ToBlobUrl(b64);
+    if(url){ AUDIO_BLOB_URL = url; startWordAudio(a, text, b64, token, true); return; }
   }
-  if(btn){ btn.classList.add('playing'); AUDIO_BTN = btn; }
-  AUDIO_POLL = setInterval(function(){ checkAudioElEnd(a, token); }, 25);
-  /* 안전 타임아웃은 넉넉하게: 시킹이 늦어져도 조기 절단되지 않음 */
-  AUDIO_TIMER = setTimeout(function(){
-    if(token !== AUDIO_TOKEN) return;
-    stopAudioElAtEnd(a, token);
-  }, Math.round((seg[1] + 0.09) * 1000) + 2500);
-  let pr = null;
+  AUDIO_TOKEN++;
+  clearSpeakMark();
+  speakWithSynth(text);
+}
+function startWordAudio(a, text, b64, token, asBlob){
+  const src = asBlob ? AUDIO_BLOB_URL : ('data:audio/mpeg;base64,' + b64);
+  if(!src){ failWordAudio(a, text, b64, token, true); return; }
+  a.onended = function(){ if(token === AUDIO_TOKEN) clearSpeakMark(); };
+  a.onerror = function(){ failWordAudio(a, text, b64, token, asBlob); };
+  try{ a.pause(); }catch(e){}
+  a.src = src;
+  try{ a.load(); }catch(e){}
+  try{ a.defaultPlaybackRate = SPEAK_RATE; a.playbackRate = SPEAK_RATE; }catch(e){}
+  let pr;
   try{ pr = a.play(); }catch(e){ pr = null; }
   if(pr && typeof pr.then === 'function'){
-    pr.then(function(){}, function(){
+    pr.then(function(){}, function(err){
       if(token !== AUDIO_TOKEN) return;
-      stopWordAudio();
-      speakWithSynth(text);
+      if(err && err.name === 'AbortError') return;   /* 더 새로운 단어 탭으로 바뀐 경우 */
+      failWordAudio(a, text, b64, token, asBlob);
     });
+  } else if(pr === null){
+    failWordAudio(a, text, b64, token, asBlob);
   }
 }
 function speakWord(text, btn){
   if(!text) return;
-  const seg = WORD_AUDIO[text];
-  if(!seg){ speakWithSynth(text); return; }
-  if(WA_BUFFER){
-    if(playWithWebAudio(seg, btn)) return;
-  }
-  if(WA_CTOR && !WA_LOAD_FAILED) ensureWebAudio();
+  const b64 = WORD_B64[text];
+  if(!b64){ stopWordAudio(); speakWithSynth(text); return; }
   const a = vocabAudioEl();
-  if(a){ playWithAudioEl(a, text, seg, btn); return; }
-  speakWithSynth(text);
+  if(!a){ stopWordAudio(); speakWithSynth(text); return; }
+  stopWordAudio();
+  const token = ++AUDIO_TOKEN;
+  if(btn){ btn.classList.add('playing'); AUDIO_BTN = btn; }
+  startWordAudio(a, text, b64, token, false);
 }
 function ipaLabel(x){ return (x && x.ipa) ? ('/' + x.ipa + '/') : ''; }
 function speakBtnEl(word, extraCls){
