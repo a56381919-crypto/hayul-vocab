@@ -940,65 +940,207 @@ function speakWithSynth(text){
     synth.speak(u);
   }catch(e){ /* 발음을 지원하지 않는 환경에서도 앱은 그대로 동작 */ }
 }
-/* 단어 오디오 스프라이트 재생: words.mp3 안의 [start, start+dur] 구간만 재생 */
-let AUDIO_TIMER = 0, AUDIO_TOKEN = 0, AUDIO_BTN = null, AUDIO_END = 0, AUDIO_PENDING = -1;
+/* 단어 오디오 스프라이트 재생: words.mp3 안의 [start, start+dur] 구간만 재생
+ * 1순위 Web Audio API(AudioContext + AudioBufferSourceNode): 시킹 지연 0ms, 연속·반복 클릭에도 끊김 없음
+ * 2순위 <audio> 요소: 시킹이 늦어도 실제 currentTime이 끝 위치(endPos)에 닿았을 때만 정지 (고정 dur 타이머로 자르지 않음)
+ * 3순위 Web Speech API 합성음 */
+let AUDIO_TIMER = 0, AUDIO_POLL = 0, AUDIO_TOKEN = 0, AUDIO_BTN = null, AUDIO_END = 0, AUDIO_PENDING = -1;
+
+/* ── Web Audio 경로 ── */
+let WA_CTOR = null, WA_CTX = null, WA_BUFFER = null, WA_LOADING = false, WA_LOAD_FAILED = false;
+let WA_NODE = null, WA_TOKEN = 0, WA_MARK_TIMER = 0;
+(function detectWebAudio(){
+  try{
+    const C = (typeof AudioContext !== 'undefined' && AudioContext) ? AudioContext
+            : ((typeof webkitAudioContext !== 'undefined' && webkitAudioContext) ? webkitAudioContext : null);
+    if(C && typeof fetch === 'function' && typeof Promise !== 'undefined') WA_CTOR = C;
+  }catch(e){ WA_CTOR = null; }
+})();
+function resumeWebAudio(){
+  if(!WA_CTX) return;
+  try{
+    if(WA_CTX.state !== 'running'){
+      const r = WA_CTX.resume();
+      if(r && typeof r.catch === 'function') r.catch(function(){});
+    }
+  }catch(e){}
+}
+function ensureWebAudio(){
+  if(!WA_CTOR || WA_LOADING || WA_BUFFER || WA_LOAD_FAILED) return;
+  WA_LOADING = true;
+  try{
+    if(!WA_CTX) WA_CTX = new WA_CTOR();
+    resumeWebAudio();
+  }catch(e){ WA_LOADING = false; WA_LOAD_FAILED = true; return; }
+  let req = null;
+  try{ req = fetch('assets/words.mp3'); }catch(e){ WA_LOADING = false; WA_LOAD_FAILED = true; return; }
+  Promise.resolve(req).then(function(res){
+    if(!res || (typeof res.ok === 'boolean' && !res.ok)) throw new Error('words.mp3 ' + (res ? res.status : 'error'));
+    return res.arrayBuffer();
+  }).then(function(arr){
+    return new Promise(function(resolve, reject){
+      let done = false;
+      const ok = function(b){ if(done) return; done = true; resolve(b); };
+      const fail = function(err){ if(done) return; done = true; reject(err); };
+      try{
+        const ret = WA_CTX.decodeAudioData(arr, ok, fail);
+        if(ret && typeof ret.then === 'function') ret.then(ok, fail);
+      }catch(e){ fail(e); }
+    });
+  }).then(function(decoded){
+    WA_BUFFER = decoded;
+    WA_LOADING = false;
+  }).catch(function(){
+    WA_LOADING = false;
+    WA_LOAD_FAILED = true;
+  });
+}
+function stopWebAudioNode(){
+  WA_TOKEN++;
+  if(WA_MARK_TIMER){ clearTimeout(WA_MARK_TIMER); WA_MARK_TIMER = 0; }
+  if(WA_NODE){
+    try{ WA_NODE.onended = null; }catch(e){}
+    try{ WA_NODE.stop(); }catch(e){}
+    try{ WA_NODE.disconnect(); }catch(e){}
+    WA_NODE = null;
+  }
+}
+function playWithWebAudio(seg, btn){
+  if(!WA_CTX || !WA_BUFFER) return false;
+  try{
+    const start = Math.max(0, seg[0] - 0.02);
+    const dur = seg[1] + 0.10;
+    if(start >= WA_BUFFER.duration) return false;
+    /* 이전 <audio> 재생이나 감시가 남아 있지 않도록 정리 */
+    AUDIO_TOKEN++;
+    clearAudioWatchers();
+    AUDIO_END = 0; AUDIO_PENDING = -1;
+    const el = vocabAudioEl();
+    if(el){ try{ el.pause(); }catch(e){} }
+    stopWebAudioNode();
+    resumeWebAudio();
+    const node = WA_CTX.createBufferSource();
+    node.buffer = WA_BUFFER;
+    node.connect(WA_CTX.destination);
+    const token = ++WA_TOKEN;
+    node.onended = function(){
+      if(token !== WA_TOKEN) return;
+      WA_NODE = null;
+      if(WA_MARK_TIMER){ clearTimeout(WA_MARK_TIMER); WA_MARK_TIMER = 0; }
+      clearSpeakMark();
+    };
+    WA_NODE = node;
+    clearSpeakMark();
+    if(btn){ btn.classList.add('playing'); AUDIO_BTN = btn; }
+    /* 컨텍스트가 잠깐 멈춰도 표시가 남지 않도록 안전 해제 */
+    WA_MARK_TIMER = setTimeout(function(){
+      if(token !== WA_TOKEN) return;
+      WA_MARK_TIMER = 0;
+      clearSpeakMark();
+    }, Math.round(dur * 1000) + 500);
+    node.start(0, start, dur);
+    return true;
+  }catch(e){
+    stopWebAudioNode();
+    return false;
+  }
+}
+
+/* ── <audio> 폴백 경로 ── */
 function vocabAudioEl(){ return $('vocab-audio'); }
-function clearSpeakMark(){ if(AUDIO_BTN){ AUDIO_BTN.classList.remove('playing'); AUDIO_BTN = null; } }
+function clearSpeakMark(){ if(AUDIO_BTN){ try{ AUDIO_BTN.classList.remove('playing'); }catch(e){} AUDIO_BTN = null; } }
+function clearAudioWatchers(){
+  if(AUDIO_TIMER){ clearTimeout(AUDIO_TIMER); AUDIO_TIMER = 0; }
+  if(AUDIO_POLL){ clearInterval(AUDIO_POLL); AUDIO_POLL = 0; }
+}
+function stopAudioElAtEnd(a, token){
+  if(token !== AUDIO_TOKEN) return;
+  AUDIO_TOKEN++;
+  clearAudioWatchers();
+  AUDIO_END = 0; AUDIO_PENDING = -1;
+  try{ a.pause(); }catch(e){}
+  clearSpeakMark();
+}
 function stopWordAudio(){
   AUDIO_TOKEN++;
-  if(AUDIO_TIMER){ clearTimeout(AUDIO_TIMER); AUDIO_TIMER = 0; }
+  clearAudioWatchers();
   AUDIO_END = 0; AUDIO_PENDING = -1;
   const a = vocabAudioEl();
   if(a){ try{ a.pause(); }catch(e){} }
+  stopWebAudioNode();
   clearSpeakMark();
 }
 (function initAudio(){
   const a = vocabAudioEl();
-  if(!a) return;
-  a.addEventListener('loadedmetadata', function(){
-    if(AUDIO_PENDING >= 0){ try{ a.currentTime = AUDIO_PENDING; }catch(e){} AUDIO_PENDING = -1; }
-  });
-  a.addEventListener('timeupdate', function(){
-    if(AUDIO_END > 0 && a.currentTime >= AUDIO_END){
-      AUDIO_END = 0;
-      if(AUDIO_TIMER){ clearTimeout(AUDIO_TIMER); AUDIO_TIMER = 0; }
-      try{ a.pause(); }catch(e){}
-      clearSpeakMark();
-      AUDIO_TOKEN++;
+  if(a){
+    a.addEventListener('loadedmetadata', function(){
+      if(AUDIO_PENDING >= 0){ const p = AUDIO_PENDING; AUDIO_PENDING = -1; try{ a.currentTime = p; }catch(e){} }
+    });
+    a.addEventListener('timeupdate', function(){
+      if(AUDIO_END > 0 && a.currentTime >= AUDIO_END){ stopAudioElAtEnd(a, AUDIO_TOKEN); }
+    });
+    a.addEventListener('ended', function(){
+      if(AUDIO_END > 0){ stopAudioElAtEnd(a, AUDIO_TOKEN); }
+    });
+  }
+  /* 첫 사용자 탭에서 Web Audio 컨텍스트를 깨워 두고 words.mp3 디코딩을 시작 (iOS 제스처 정책) */
+  try{
+    if(typeof document !== 'undefined' && document.addEventListener){
+      const warm = function(){
+        try{ document.removeEventListener('pointerdown', warm, true); }catch(e){}
+        if(WA_CTOR && !WA_LOAD_FAILED) ensureWebAudio();
+      };
+      document.addEventListener('pointerdown', warm, true);
     }
-  });
+  }catch(e){}
 })();
+function playWithAudioEl(a, text, seg, btn){
+  stopWordAudio();
+  const token = AUDIO_TOKEN;
+  const startPos = Math.max(0, seg[0] - 0.02);
+  const endPos = seg[0] + seg[1] + 0.09;
+  AUDIO_END = endPos;
+  if(a.readyState === 0){ try{ a.load(); }catch(e){} }
+  if(a.readyState >= 1){
+    try{ a.currentTime = startPos; }catch(e){ AUDIO_PENDING = startPos; }
+  } else {
+    AUDIO_PENDING = startPos;
+  }
+  if(btn){ btn.classList.add('playing'); AUDIO_BTN = btn; }
+  let nearStart = false;
+  const checkEnd = function(){
+    if(token !== AUDIO_TOKEN) return;
+    const ct = a.currentTime;
+    /* 시킹이 반영되기 전의 예전 위치로 조기 정지하지 않도록, 시작 위치 근처를 지난 뒤부터 끝을 판정 */
+    if(!nearStart && ct >= startPos - 0.05 && ct < endPos) nearStart = true;
+    if(nearStart && AUDIO_END > 0 && ct >= AUDIO_END) stopAudioElAtEnd(a, token);
+  };
+  AUDIO_POLL = setInterval(checkEnd, 25);
+  /* 안전 타임아웃은 넉넉하게: 시킹이 늦어져도 조기 절단되지 않음 */
+  AUDIO_TIMER = setTimeout(function(){
+    if(token !== AUDIO_TOKEN) return;
+    stopAudioElAtEnd(a, token);
+  }, Math.round((seg[1] + 0.09) * 1000) + 2500);
+  let pr = null;
+  try{ pr = a.play(); }catch(e){ pr = null; }
+  if(pr && typeof pr.then === 'function'){
+    pr.then(function(){}, function(){
+      if(token !== AUDIO_TOKEN) return;
+      stopWordAudio();
+      speakWithSynth(text);
+    });
+  }
+}
 function speakWord(text, btn){
   if(!text) return;
   const seg = WORD_AUDIO[text];
-  const a = vocabAudioEl();
-  if(seg && a){
-    stopWordAudio();
-    const start = seg[0], dur = seg[1];
-    const token = AUDIO_TOKEN;
-    AUDIO_END = start + dur;
-    if(a.readyState < 1) AUDIO_PENDING = start;
-    try{ a.currentTime = start; }catch(e){}
-    if(btn){ btn.classList.add('playing'); AUDIO_BTN = btn; }
-    AUDIO_TIMER = setTimeout(function(){
-      if(token !== AUDIO_TOKEN) return;
-      AUDIO_TIMER = 0; AUDIO_END = 0; AUDIO_TOKEN++;
-      try{ a.pause(); }catch(e){}
-      clearSpeakMark();
-    }, Math.round(dur * 1000) + 260);
-    let pr = null;
-    try{ pr = a.play(); }catch(e){ pr = null; }
-    if(pr && typeof pr.catch === 'function'){
-      pr.catch(function(){
-        if(token !== AUDIO_TOKEN) return;
-        if(AUDIO_TIMER){ clearTimeout(AUDIO_TIMER); AUDIO_TIMER = 0; }
-        AUDIO_END = 0; AUDIO_TOKEN++;
-        clearSpeakMark();
-        speakWithSynth(text);
-      });
-    }
-    return;
+  if(!seg){ speakWithSynth(text); return; }
+  if(WA_BUFFER){
+    if(playWithWebAudio(seg, btn)) return;
   }
+  if(WA_CTOR && !WA_LOAD_FAILED) ensureWebAudio();
+  const a = vocabAudioEl();
+  if(a){ playWithAudioEl(a, text, seg, btn); return; }
   speakWithSynth(text);
 }
 function ipaLabel(x){ return (x && x.ipa) ? ('/' + x.ipa + '/') : ''; }

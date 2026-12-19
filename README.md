@@ -6,7 +6,7 @@
 
 - 배포 주소: https://hayul-vocab.vercel.app (Vercel `alicia-bca3` 팀, GitHub `a56381919-crypto/hayul-vocab`)
 - 공부 기록: 기기 브라우저의 `localStorage`에 이름·책별로 저장(`evi.s|<uid>|<bookId>|<word>`, `evi.w|<uid>|<bookId>|<word>`, 북마크 `evi.bm|<uid>|<bookId>|<word>`). 마지막 학습 위치(마지막 책 `evi.lastbook|<uid>`, 필터·셔플 시드·단어 `evi.last|<uid>|<bookId>`)도 `localStorage`에 남아 앱을 완전히 닫았다 열어도 ‘이어하기’로 이어서 공부할 수 있습니다. 화면 상태(탭·검색어·퀴즈 설정 등)는 `sessionStorage`에도 함께 저장됩니다.
-- 발음 듣기: 512단어를 하나의 오디오 스프라이트 `assets/words.mp3`(모노 24kHz 40kbps, 약 5분 29초)로 담고 `WORD_AUDIO` 맵의 `[시작초, 길이]` 구간만 `<audio>`로 재생합니다(아이폰 피클 앱에서도 재생). 지원하지 않는 환경에서는 Web Speech API(`speechSynthesis`)로 대신 읽습니다.
+- 발음 듣기: 512단어를 하나의 오디오 스프라이트 `assets/words.mp3`(모노 24kHz 40kbps, 약 5분 29초)로 담고 `WORD_AUDIO` 맵의 `[시작초, 길이]` 구간만 재생합니다. Web Audio API(`AudioContext` + `AudioBufferSourceNode`, 첫 탭에서 `words.mp3`를 받아 메모리에 디코딩)를 우선 사용해 시킹 지연 없이 연속·반복 클릭에도 끊기지 않고, `AudioContext`가 없는 환경(아이폰 피클 앱 등)에서는 `<audio>`로 같은 구간을 재생합니다(`<audio>` 경로는 실제 `currentTime`이 구간 끝에 닿았을 때만 정지). 둘 다 안 되면 Web Speech API(`speechSynthesis`)로 대신 읽습니다.
 - 기능: 카드 암기(알파벳·모르는/헷갈리는 단어만·북마크만·셔플), 단어장 검색(북마크만), 4지선다 퀴즈(범위: 전체/알파벳/헷갈리는 단어/북마크한 단어, 문제 수 10·25·50문제), 예문·해석 표시.
 
 ## 폴더 구성
