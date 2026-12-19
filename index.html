@@ -1019,6 +1019,14 @@ function lsDel(k){ try{ LS.removeItem(k); }catch(e){} }
  * 마지막 학습 위치(evi.last|…)는 ts가 더 최신인 쪽을 남긴다.
  * evi.seed_ver에 기록해 둔 버전이면 다시 실행하지 않는다. */
 const SEED_VER_KEY = 'evi.seed_ver';
+function uidHasStudy(uid){
+  const p1 = SK + uid + '|', p2 = WK + uid + '|', p3 = BMK + uid + '|';
+  for(let i = 0; i < LS.length; i++){
+    const k = LS.key(i);
+    if(k && (k.indexOf(p1) === 0 || k.indexOf(p2) === 0 || k.indexOf(p3) === 0)) return true;
+  }
+  return false;
+}
 function applySeedRecords(){
   try{
     const seed = window.SEED_RECORDS;
@@ -1029,6 +1037,11 @@ function applySeedRecords(){
     try{ done = LS.getItem(SEED_VER_KEY); }catch(e){ return false; }
     if(done === ver) return false;
     const keys = Object.keys(seed.values);
+    let prevCur = null, seedUid = null;
+    try{ prevCur = LS.getItem(CUR_KEY); }catch(e){}
+    for(let i = 0; i < keys.length; i++){
+      if(keys[i].indexOf(UK) === 0){ seedUid = keys[i].slice(UK.length); break; }
+    }
     for(let i = 0; i < keys.length; i++){
       const k = keys[i];
       if(k === SEED_VER_KEY) continue;
@@ -1047,6 +1060,19 @@ function applySeedRecords(){
         continue;
       }
       if(cur === null){ try{ LS.setItem(k, v); }catch(e){} }
+    }
+    /* 웹앱을 열어 보기만 해서 생긴 기록 없는 빈 사용자면(외움·헷갈림·오답·북마크 0개),
+     * 시드 사용자('하율')로 이어서 보여 주고 빈 껍데기 사용자는 정리한다. */
+    if(prevCur && seedUid && prevCur !== seedUid && !uidHasStudy(prevCur) && uidHasStudy(seedUid)){
+      const delKeys = [];
+      for(let i = 0; i < LS.length; i++){
+        const k = LS.key(i);
+        if(!k) continue;
+        if(k === UK + prevCur || k === LASTBOOKK + prevCur || k.indexOf(LASTK + prevCur + '|') === 0) delKeys.push(k);
+      }
+      for(let i = 0; i < delKeys.length; i++) lsDel(delKeys[i]);
+      lsSet(CUR_KEY, seedUid);
+      ssSet(CUR_KEY, seedUid);
     }
     try{ LS.setItem(SEED_VER_KEY, ver); }catch(e){}
     return true;

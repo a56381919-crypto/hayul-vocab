@@ -1,18 +1,18 @@
 /* 하율이의 단어장 — 피클 미니앱 학습 기록 시드
  * 피클 미니앱(cc3e98a3-eb58-42f2-98f6-c6111bfb972c)에서 저장된 값 전체를
- * 2026-12-19 13:39:47 KST 기준으로 내려 저장한 스냅샷입니다.
+ * 2026-12-19 13:54:47 KST 기준으로 내려 저장한 스냅샷입니다.
  * index.html의 applySeedRecords()가 부팅 때 한 번만(localStorage evi.seed_ver 기준)
  * 빈 키만 채워 넣는 방식으로 병합합니다. 이미 있는 기록은 덮어쓰지 않습니다.
  * 만든 곳: work/hayul-vocab-seed/build_seed.py
  */
 window.SEED_RECORDS = {
- "version": "2026-12-19T04:39:47Z",
- "capturedAt": "2026-12-19T13:39:47+09:00",
+ "version": "2026-12-19T04:54:47Z",
+ "capturedAt": "2026-12-19T13:54:47+09:00",
  "source": "pickle-mini-app:cc3e98a3-eb58-42f2-98f6-c6111bfb972c",
  "bookId": "neungyul-elem-500",
  "stats": {
-  "known": 199,
-  "confused": 130,
+  "known": 205,
+  "confused": 124,
   "bookmark": 0,
   "wrong": 0
  },
@@ -20,12 +20,12 @@ window.SEED_RECORDS = {
   "evi.cur": "umxtulibvdjaf",
   "evi.u|umxtulibvdjaf": "{\"name\":\"하율\",\"created\":1797650338315}",
   "evi.lastbook|umxtulibvdjaf": "neungyul-elem-500",
-  "evi.last|umxtulibvdjaf|neungyul-elem-500": "{\"alpha\":\"all\",\"hard\":1,\"cbm\":0,\"lbm\":0,\"order\":\"seq\",\"seed\":984261551,\"idx\":2,\"word\":\"active\",\"ts\":1797655186445}",
+  "evi.last|umxtulibvdjaf|neungyul-elem-500": "{\"alpha\":\"all\",\"hard\":1,\"cbm\":0,\"lbm\":0,\"order\":\"seq\",\"seed\":984261551,\"idx\":16,\"word\":\"base\",\"ts\":1797655572952}",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|about": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|accident": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|across": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|act": "known",
-  "evi.s|umxtulibvdjaf|neungyul-elem-500|active": "confused",
+  "evi.s|umxtulibvdjaf|neungyul-elem-500|active": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|add": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|address": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|adult": "confused",
@@ -41,21 +41,21 @@ window.SEED_RECORDS = {
   "evi.s|umxtulibvdjaf|neungyul-elem-500|airport": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|alive": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|almost": "confused",
-  "evi.s|umxtulibvdjaf|neungyul-elem-500|alone": "confused",
-  "evi.s|umxtulibvdjaf|neungyul-elem-500|along": "confused",
+  "evi.s|umxtulibvdjaf|neungyul-elem-500|alone": "known",
+  "evi.s|umxtulibvdjaf|neungyul-elem-500|along": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|already": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|also": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|amazing": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|animal": "known",
-  "evi.s|umxtulibvdjaf|neungyul-elem-500|another": "confused",
+  "evi.s|umxtulibvdjaf|neungyul-elem-500|another": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|area": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|arm": "known",
-  "evi.s|umxtulibvdjaf|neungyul-elem-500|around": "confused",
+  "evi.s|umxtulibvdjaf|neungyul-elem-500|around": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|arrive": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|as": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|ask": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|at": "known",
-  "evi.s|umxtulibvdjaf|neungyul-elem-500|aunt": "confused",
+  "evi.s|umxtulibvdjaf|neungyul-elem-500|aunt": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|autumn": "confused",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|away": "known",
   "evi.s|umxtulibvdjaf|neungyul-elem-500|baby": "known",
