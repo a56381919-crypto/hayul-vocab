@@ -778,6 +778,7 @@ button.bookcard:active{transform:scale(.98)}
 <audio id="vocab-audio" preload="auto" playsinline></audio>
 
 <script src="books.js"></script>
+<script src="seed-records.js"></script>
 <script src="word-audio.js"></script>
 <script>
 (function(){
@@ -832,6 +833,46 @@ const SS_PREFIX = {
 function lsGet(k){ try{ return LS.getItem(k); }catch(e){ return null; } }
 function lsSet(k, v){ try{ LS.setItem(k, v); }catch(e){} }
 function lsDel(k){ try{ LS.removeItem(k); }catch(e){} }
+
+/* ── 미니앱 학습 기록 시드(seed-records.js) 1회성 병합 ──
+ * 새 기기(빈 localStorage)에서는 시드의 모든 키가 그대로 들어가고,
+ * 이미 웹앱으로 공부해 둔 기록이 있는 기기에서는 빈 키만 채운다.
+ * 마지막 학습 위치(evi.last|…)는 ts가 더 최신인 쪽을 남긴다.
+ * evi.seed_ver에 기록해 둔 버전이면 다시 실행하지 않는다. */
+const SEED_VER_KEY = 'evi.seed_ver';
+function applySeedRecords(){
+  try{
+    const seed = window.SEED_RECORDS;
+    if(!seed || !seed.values || typeof seed.values !== 'object') return false;
+    const ver = String(seed.version || '');
+    if(!ver) return false;
+    let done = null;
+    try{ done = LS.getItem(SEED_VER_KEY); }catch(e){ return false; }
+    if(done === ver) return false;
+    const keys = Object.keys(seed.values);
+    for(let i = 0; i < keys.length; i++){
+      const k = keys[i];
+      if(k === SEED_VER_KEY) continue;
+      const v = seed.values[k];
+      if(typeof v !== 'string') continue;
+      let cur = null;
+      try{ cur = LS.getItem(k); }catch(e){ continue; }
+      if(k.indexOf(LASTK) === 0){
+        if(cur !== null){
+          let oldTs = 0, newTs = 0;
+          try{ const o = JSON.parse(cur); if(o && typeof o.ts === 'number') oldTs = o.ts; }catch(e){}
+          try{ const n = JSON.parse(v); if(n && typeof n.ts === 'number') newTs = n.ts; }catch(e){}
+          if(newTs <= oldTs) continue;
+        }
+        try{ LS.setItem(k, v); }catch(e){}
+        continue;
+      }
+      if(cur === null){ try{ LS.setItem(k, v); }catch(e){} }
+    }
+    try{ LS.setItem(SEED_VER_KEY, ver); }catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
 function ssGet(k){ try{ return SS.getItem(k); }catch(e){ return null; } }
 function ssSet(k, v){ try{ if(v === null || v === undefined) SS.removeItem(k); else SS.setItem(k, v); }catch(e){} }
 function el(tag, cls, text){
@@ -2382,6 +2423,7 @@ function bindEvents(){
 
 /* ── 시작 ── */
 function boot(){
+  applySeedRecords();
   let users = listUsers();
   if(!users.length){
     createUser('하율');

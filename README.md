@@ -15,6 +15,7 @@
 | --- | --- |
 | `index.html` | 화면과 기능 전체 (스타일 + 스크립트 포함) |
 | `books.js` | **책(단어장) 데이터 `BOOKS` 배열** — 책을 더하거나 단어를 고칠 때 여기만 수정 |
+| `seed-records.js` | 피클 미니앱(하율이의 단어장)에서 공부한 기록 스냅샷 `window.SEED_RECORDS` — 부팅 때 빈 키만 `localStorage`에 1회 병합 |
 | `word-audio.js` | 512단어 개별 발음 MP3(base64) 맵 `window.WORD_B64` — `work/words-audio/build_individual.py`로 생성 |
 | `manifest.json` | 홈 화면에 추가할 때 쓰는 앱 정보 |
 | `assets/` | 감자 캐릭터 PNG 9컷(`p1`~`p9`), 책 표지(`cover-neungyul-elem.jpg`), 앱 아이콘 |
@@ -50,6 +51,15 @@ const BOOKS = [
 
 `books.js`의 해당 책 `words` 배열만 고쳐 GitHub `main`에 push하면 Vercel이 자동으로 새 버전을 배포합니다.
 태블릿에서 새로고침하면 최신 단어로 공부할 수 있고, 외운 단어 기록은 이름·책·단어 기준으로 저장되므로 그대로 남습니다.
+
+## 피클 미니앱 학습 기록 반영(시드)
+
+피클 미니앱 `하율이의 단어장`(`cc3e98a3-eb58-42f2-98f6-c6111bfb972c`)에서 공부한 기록을 `seed-records.js`(`window.SEED_RECORDS`)에 내려 저장해 두고, `index.html`이 부팅될 때 `applySeedRecords()`가 `localStorage`에 **한 번만** 병합합니다.
+
+- 새 기기(빈 `localStorage`): 시드의 모든 키(`evi.cur`, `evi.u|…`, `evi.lastbook|…`, `evi.last|…`, `evi.s|…`, `evi.bm|…`, `evi.w|…`)가 그대로 들어가 외움·헷갈림·북마크·이어하기 위치가 바로 복원됩니다.
+- 이미 웹앱으로 공부해 둔 기기: 기존 값은 건드리지 않고 **빈 키만** 채웁니다. `evi.last|…`는 `ts`가 더 최신인 쪽을 남깁니다.
+- `evi.seed_ver`에 시드 `version`을 기록하므로 같은 시드는 다시 실행되지 않습니다(이후 새로 체크한 값이 시드로 덮이지 않음).
+- 시드를 새 스냅샷으로 갱신하려면 `work/hayul-vocab-seed/build_seed.py`를 실행해 `seed-records.js`를 다시 만들고 push하면 됩니다(버전이 바뀌면 빈 키만 다시 채움).
 
 ## 태블릿 홈 화면에 앱처럼 추가하기
 
