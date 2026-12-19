@@ -1,12 +1,13 @@
 # 하율이의 단어장
 
 책별 영단어를 **홈 책장 → 카드 암기 · 단어장 검색 · 4지선다 퀴즈**로 공부하는 웹앱입니다.
-발음기호(IPA)를 함께 보여 주고, 🔊 버튼으로 영어 발음을 바로 들을 수 있어요.
+발음기호(IPA)와 예문·해석을 함께 보여 주고, 음성 파형 버튼으로 실제 영어 발음(512단어 오디오 스프라이트)을 바로 들을 수 있어요.
 아이의 태블릿(아이패드 · 갤럭시 태블릿)이나 폰 브라우저에서 바로 열 수 있고, 홈 화면에 추가하면 앱처럼 쓸 수 있습니다.
 
 - 배포 주소: https://hayul-vocab.vercel.app (Vercel `alicia-bca3` 팀, GitHub `a56381919-crypto/hayul-vocab`)
-- 공부 기록: 기기 브라우저의 `localStorage`에 이름·책별로 저장(`evi.s|<uid>|<bookId>|<word>`, `evi.w|<uid>|<bookId>|<word>`), 화면 상태(선택한 책·탭·카드 위치·검색어 등)는 `sessionStorage`에 저장됩니다.
-- 발음 듣기: 브라우저의 Web Speech API(`speechSynthesis`, `en-US`, `rate 0.88`)를 사용합니다. 지원하지 않는 기기에서는 버튼을 눌러도 오류 없이 안내만 표시됩니다.
+- 공부 기록: 기기 브라우저의 `localStorage`에 이름·책별로 저장(`evi.s|<uid>|<bookId>|<word>`, `evi.w|<uid>|<bookId>|<word>`, 북마크 `evi.bm|<uid>|<bookId>|<word>`). 마지막 학습 위치(마지막 책 `evi.lastbook|<uid>`, 필터·셔플 시드·단어 `evi.last|<uid>|<bookId>`)도 `localStorage`에 남아 앱을 완전히 닫았다 열어도 ‘이어하기’로 이어서 공부할 수 있습니다. 화면 상태(탭·검색어·퀴즈 설정 등)는 `sessionStorage`에도 함께 저장됩니다.
+- 발음 듣기: 512단어를 하나의 오디오 스프라이트 `assets/words.mp3`(모노 24kHz 40kbps, 약 5분 29초)로 담고 `WORD_AUDIO` 맵의 `[시작초, 길이]` 구간만 `<audio>`로 재생합니다(아이폰 피클 앱에서도 재생). 지원하지 않는 환경에서는 Web Speech API(`speechSynthesis`)로 대신 읽습니다.
+- 기능: 카드 암기(알파벳·모르는/헷갈리는 단어만·북마크만·셔플), 단어장 검색(북마크만), 4지선다 퀴즈(범위: 전체/알파벳/헷갈리는 단어/북마크한 단어, 문제 수 10·25·50문제), 예문·해석 표시.
 
 ## 폴더 구성
 
@@ -15,13 +16,13 @@
 | `index.html` | 화면과 기능 전체 (스타일 + 스크립트 포함) |
 | `books.js` | **책(단어장) 데이터 `BOOKS` 배열** — 책을 더하거나 단어를 고칠 때 여기만 수정 |
 | `manifest.json` | 홈 화면에 추가할 때 쓰는 앱 정보 |
-| `assets/` | 감자 캐릭터 PNG 9컷(`p1`~`p9`), 책 표지(`cover-neungyul-elem.jpg`), 앱 아이콘 |
+| `assets/` | 감자 캐릭터 PNG 9컷(`p1`~`p9`), 책 표지(`cover-neungyul-elem.jpg`), 앱 아이콘, 발음 오디오 `words.mp3` |
 
 ## 지금 들어 있는 책
 
 | id | 제목 | 단어 |
 | --- | --- | --- |
-| `neungyul-elem-500` | 능률 VOCA 초등 필수 | 512단어 (모두 발음기호 `ipa` 포함) |
+| `neungyul-elem-500` | 능률 VOCA 초등 필수 | 512단어 (모두 발음기호 `ipa`, 예문 `ex`·해석 `ex_ko` 포함) |
 
 ## 새 책을 추가하는 방법
 
@@ -35,8 +36,8 @@ const BOOKS = [
     subtitle: '초등 필수 어휘 500 · 512단어',
     cover: 'assets/cover-neungyul-elem.jpg',
     words: [
-      { "w": "about", "ipa": "əˈbaʊt", "p": 28, "pos": "전치사·부사", "m": "~에 대하여, 약 ~" },
-      // w: 영어 단어(소문자), ipa: 발음기호(강세 ˈ 포함, 양쪽 / 없이), p: 책 페이지, pos: 품사, m: 한국어 뜻
+      { "w": "about", "ipa": "əˈbaʊt", "p": 28, "pos": "전치사·부사", "m": "~에 대하여, 약 ~", "ex": "This book is about animals.", "ex_ko": "이 책은 동물에 관한 것이다." },
+      // w: 영어 단어(소문자), ipa: 발음기호(강세 ˈ 포함, 양쪽 / 없이), p: 책 페이지, pos: 품사, m: 한국어 뜻, ex: 영어 예문, ex_ko: 한국어 해석
     ]
   }
 ];

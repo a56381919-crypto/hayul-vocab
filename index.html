@@ -37,6 +37,9 @@
   --on-amber:#FFFFFF;
   --red:#B23A2E;
   --on-red:#FFFFFF;
+  --speak:#C2186E;
+  --speak-active:#2F6B40;
+  --on-speak:#FFFFFF;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -160,7 +163,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 
 .cardwrap{position:relative;margin-bottom:12px}
 .flipcard{
-  display:block;width:100%;height:clamp(240px, 35vh, 320px);padding:0;border-radius:20px;
+  display:block;width:100%;height:clamp(330px, 48vh, 420px);padding:0;border-radius:20px;
   perspective:1200px;text-align:center;background:transparent;transition:transform 120ms ease-out;
 }
 .flipcard:active{transform:scale(.985)}
@@ -172,20 +175,20 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 .flipface{
   position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   background:var(--card);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:50px 20px 58px;overflow:hidden;
+  padding:50px 18px 30px;overflow:hidden;
 }
-.flipback{transform:rotateY(180deg)}
+.flipback{transform:rotateY(180deg);padding:50px 16px 20px}
 .card-word{font-size:clamp(38px, 11vw, 52px);font-weight:800;letter-spacing:-0.02em;line-height:1.08;color:var(--text);overflow-wrap:anywhere}
 .card-page{margin-top:10px;font-size:15px;color:var(--quiet);font-weight:700}
 .card-hint{margin-top:12px;font-size:12.5px;color:var(--quiet);font-weight:600}
-.back-word{font-size:15px;color:var(--quiet);font-weight:700;margin-bottom:8px;text-align:center;overflow-wrap:anywhere}
+.back-word{font-size:15px;color:var(--quiet);font-weight:700;margin-bottom:4px;text-align:center;overflow-wrap:anywhere}
 .pos-tag{
   display:inline-flex;align-items:center;min-height:28px;padding:3px 11px;border-radius:999px;
-  background:var(--fill);color:var(--text);font-size:13px;font-weight:800;margin-bottom:10px;
+  background:var(--fill);color:var(--text);font-size:13px;font-weight:800;margin-bottom:6px;
 }
-.back-mean{font-size:clamp(22px, 6.2vw, 30px);font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:var(--text);text-align:center;text-wrap:balance}
-.back-page{margin-top:10px;font-size:13px;color:var(--quiet);font-weight:600}
-.card-char{position:absolute;right:10px;bottom:8px;height:64px;width:auto;max-width:96px;object-fit:contain;pointer-events:none;z-index:3}
+.back-mean{font-size:clamp(20px, 5.6vw, 27px);font-weight:800;line-height:1.3;letter-spacing:-0.01em;color:var(--text);text-align:center;text-wrap:balance}
+.back-page{margin-top:6px;font-size:13px;color:var(--quiet);font-weight:600}
+.card-char{position:absolute;right:10px;bottom:6px;height:52px;width:auto;max-width:88px;object-fit:contain;pointer-events:none;z-index:3}
 
 .statusrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .statusbtn{
@@ -319,7 +322,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 .opt.wrong{background:var(--red);color:var(--on-red)}
 .opt.wrong .optmark{background:rgb(255 255 255 / .24);color:inherit}
 .opt.dim{opacity:.55}
-.quizfeedback{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 12px;margin-bottom:12px}
+.quizfeedback{display:flex;align-items:flex-start;gap:10px;background:var(--card);border-radius:16px;padding:10px 12px;margin-bottom:12px}
 .feed-img{height:52px;width:auto;max-width:76px;object-fit:contain;flex:0 0 auto}
 .feed-text{font-size:14.5px;font-weight:800;line-height:1.4;min-width:0}
 .quizfeedback.good .feed-text{color:var(--green)}
@@ -371,26 +374,67 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;displ
 .addrow input:focus{outline:none;box-shadow:0 0 0 2px var(--key)}
 .addrow .bigbtn{width:auto;min-width:64px;min-height:48px;font-size:15px}
 
-/* ── 발음(IPA) · 발음 듣기 버튼 ── */
+/* ── 발음(IPA) · 발음 듣기 버튼 (음성 파형 아이콘) ── */
 .speakbtn{
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
-  width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;
-  background:var(--fill);color:var(--text);font-size:18px;line-height:1;
-  transition:transform 120ms ease-out;-webkit-appearance:none;appearance:none;
+  width:44px;height:44px;min-width:44px;min-height:44px;border-radius:14px;
+  background:var(--speak);color:var(--on-speak);line-height:1;
+  transition:transform 120ms ease-out, background-color 160ms ease-out;-webkit-appearance:none;appearance:none;
+  box-shadow:0 1px 2px rgb(0 0 0 / .14);
 }
 .speakbtn:active{transform:scale(.92)}
-.speakbtn.busy{background:var(--accent)}
-.card-speak{position:absolute;top:8px;right:8px;z-index:5;background:var(--fill2);border:1px solid var(--fill)}
+.speakbtn .wv{display:block;width:24px;height:24px;pointer-events:none}
+.speakbtn .wv rect{fill:currentColor;transform-box:fill-box;transform-origin:center}
+.speakbtn.playing{background:var(--speak-active)}
+.speakbtn.playing .wv rect{animation:wavebar .5s ease-in-out infinite alternate}
+.speakbtn.playing .wv rect:nth-child(2){animation-delay:-.10s}
+.speakbtn.playing .wv rect:nth-child(3){animation-delay:-.24s}
+.speakbtn.playing .wv rect:nth-child(4){animation-delay:-.06s}
+.speakbtn.playing .wv rect:nth-child(5){animation-delay:-.18s}
+.speakbtn.playing .wv rect:nth-child(6){animation-delay:-.30s}
+.speakbtn.playing .wv rect:nth-child(7){animation-delay:-.12s}
+.speakbtn.playing .wv rect:nth-child(8){animation-delay:-.22s}
+.speakbtn.playing .wv rect:nth-child(9){animation-delay:-.04s}
+@keyframes wavebar{from{transform:scaleY(.45)}to{transform:scaleY(1.08)}}
+.card-speak{position:absolute;top:8px;right:8px;z-index:5}
 .card-ipa{margin-top:6px;font-size:17px;color:var(--quiet);font-weight:600;line-height:1.3;letter-spacing:0}
-.back-ipa{font-size:13.5px;color:var(--quiet);font-weight:600;margin:-4px 0 8px;text-align:center;line-height:1.3}
+.back-ipa{font-size:13.5px;color:var(--quiet);font-weight:600;margin:-2px 0 6px;text-align:center;line-height:1.3}
 .wipa{font-size:13px;color:var(--quiet);font-weight:600;white-space:nowrap;line-height:1.25}
-.wline .speakbtn{align-self:center;width:44px;height:44px;font-size:16px}
+.wline .speakbtn{align-self:center;width:44px;height:44px}
 .qqrow{display:flex;align-items:center;gap:10px;margin:8px 0 2px}
 .qqrow .qq{flex:1;min-width:0;margin:0}
-.qqrow .speakbtn{font-size:17px}
 .qq-ipa{margin:2px 0 2px;font-size:16px;color:var(--quiet);font-weight:600;line-height:1.3}
-.speak-fb{width:44px;height:44px;font-size:16px}
+.speak-fb{width:44px;height:44px;margin-top:2px}
 .feed-text{flex:1}
+.feed-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.feed-ex{display:block;padding:6px 9px;border-radius:10px;background:var(--fill2);font-size:12.5px;font-weight:600;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
+.feed-ex .fx-ko{display:block;margin-top:1px;color:var(--quiet)}
+
+/* ── 북마크 버튼 ── */
+.markbtn{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;
+  background:var(--fill);color:var(--quiet);line-height:1;
+  transition:transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  -webkit-appearance:none;appearance:none;
+}
+.markbtn:active{transform:scale(.92)}
+.markbtn .bmi{display:block;width:22px;height:22px;pointer-events:none}
+.markbtn .bmi path{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.markbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.markbtn[aria-pressed="true"] .bmi path{fill:currentColor}
+.card-bm{position:absolute;top:8px;left:8px;z-index:5;background:var(--fill2);border:1px solid var(--fill)}
+.card-bm[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.wline .markbtn{align-self:center}
+
+/* ── 예문 ── */
+.ex-box{display:block;max-width:100%;margin-top:9px;padding:7px 10px;border-radius:12px;background:var(--fill2);text-align:left}
+.ex-en{display:block;font-size:13px;font-weight:700;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
+.ex-ko{display:block;margin-top:2px;font-size:12px;font-weight:600;line-height:1.4;color:var(--quiet);overflow-wrap:anywhere}
+.wex{display:block;margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
+.wex-en{display:block;font-size:13px;font-weight:700;color:var(--text)}
+.wex-ko{display:block;font-size:12.5px;font-weight:600;color:var(--quiet)}
+.listfilter{display:flex;gap:6px;margin:6px 0 2px}
 
 /* ── 책장(홈) ── */
 .homehero{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:12px}
@@ -413,6 +457,13 @@ button.bookcard:active{transform:scale(.98)}
 .bookcard-empty{background:transparent;border:2px dashed var(--fill);padding:9px;opacity:.95}
 .bookcover-empty{display:flex;align-items:center;justify-content:center;background:transparent;border:0}
 .bookcover-empty span{font-size:34px;font-weight:700;color:var(--quiet);opacity:.55;line-height:1}
+.resumecard{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;border-radius:20px;background:var(--key);color:var(--on-key);text-align:left;margin-bottom:12px;transition:transform 120ms ease-out}
+.resumecard:active{transform:scale(.98)}
+.resume-play{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+.resume-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.resume-title{font-size:15.5px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.resume-sub{font-size:12px;font-weight:600;line-height:1.35;opacity:.9;overflow-wrap:anywhere}
+.resume-go{flex:0 0 auto;font-size:22px;font-weight:800;line-height:1}
 .homehint{margin:14px 2px 0;font-size:12.5px;color:var(--quiet);line-height:1.45;text-align:center}
 @media (min-width:700px){
   .bookgrid{grid-template-columns:repeat(3, minmax(0, 1fr));gap:16px}
@@ -459,7 +510,7 @@ button.bookcard:active{transform:scale(.98)}
   .group{padding:4px 11px}
 }
 @media (min-width:760px){
-  .flipcard{height:340px}
+  .flipcard{height:420px}
 }
 @media (prefers-reduced-motion: reduce){
   *{transition-duration:1ms !important;animation-duration:1ms !important}
@@ -503,6 +554,14 @@ button.bookcard:active{transform:scale(.98)}
           <p class="secsub" id="homeSub">공부할 책을 골라 보세요.</p>
         </div>
       </div>
+      <button type="button" class="resumecard" id="resumeBtn" hidden>
+        <span class="resume-play" aria-hidden="true">▶</span>
+        <span class="resume-body">
+          <span class="resume-title" id="resumeWord"></span>
+          <span class="resume-sub" id="resumeSub"></span>
+        </span>
+        <span class="resume-go" aria-hidden="true">›</span>
+      </button>
       <div class="bookgrid" id="bookGrid"></div>
       <p class="homehint">책 상자를 누르면 카드 암기·단어장·퀴즈로 들어가요.<br>외운 단어는 책마다 따로 저장돼요.</p>
     </section>
@@ -525,6 +584,7 @@ button.bookcard:active{transform:scale(.98)}
 
       <div class="optrow">
         <button type="button" class="chip" id="hardToggle" aria-pressed="false">모르는/헷갈리는 단어만</button>
+        <button type="button" class="chip" id="bmToggle" aria-pressed="false">북마크만</button>
         <div class="seg" role="group" aria-label="카드 순서">
           <button type="button" class="seg-btn" id="orderSeq" data-order="seq" aria-pressed="true">순서대로</button>
           <button type="button" class="seg-btn" id="orderShuffle" data-order="shuffle" aria-pressed="false">셔플</button>
@@ -547,11 +607,16 @@ button.bookcard:active{transform:scale(.98)}
               <span class="back-ipa" id="backIpa"></span>
               <span class="pos-tag" id="cardPos"></span>
               <span class="back-mean" id="cardMean"></span>
+              <span class="ex-box" id="cardExBox" hidden>
+                <span class="ex-en" id="cardEx"></span>
+                <span class="ex-ko" id="cardExKo"></span>
+              </span>
               <span class="back-page" id="backPage"></span>
             </span>
           </span>
         </button>
-        <button type="button" class="speakbtn card-speak" id="cardSpeak" aria-label="발음 듣기">🔊</button>
+        <button type="button" class="speakbtn card-speak" id="cardSpeak" aria-label="발음 듣기"><svg class="wv" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.3" y="8.5" width="1.8" height="7" rx="0.9"/><rect x="3" y="5.5" width="1.8" height="13" rx="0.9"/><rect x="5.7" y="7" width="1.8" height="10" rx="0.9"/><rect x="8.4" y="5.5" width="1.8" height="13" rx="0.9"/><rect x="11.1" y="2.5" width="1.8" height="19" rx="0.9"/><rect x="13.8" y="1" width="1.8" height="22" rx="0.9"/><rect x="16.5" y="4" width="1.8" height="16" rx="0.9"/><rect x="19.2" y="8" width="1.8" height="8" rx="0.9"/><rect x="21.9" y="8.5" width="1.8" height="7" rx="0.9"/></svg></button>
+        <button type="button" class="markbtn card-bm" id="cardBm" aria-label="북마크" aria-pressed="false"><svg class="bmi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16.2 4.5 20.5V5A1.5 1.5 0 0 1 6 3.5z"/></svg></button>
         <img id="cardChar" class="card-char" alt="" hidden>
       </div>
 
@@ -580,6 +645,9 @@ button.bookcard:active{transform:scale(.98)}
         <input type="search" id="searchInput" class="searchinput" placeholder="영어 단어나 한국어 뜻 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="단어 검색">
         <button type="button" class="searchclear" id="searchClear" hidden>지우기</button>
       </div>
+      <div class="listfilter">
+        <button type="button" class="chip" id="listBmToggle" aria-pressed="false">북마크만</button>
+      </div>
       <div class="jumpbar" id="jumpBar" role="group" aria-label="알파벳 빠른 이동"></div>
       <p class="listSummary" id="listSummary"></p>
       <div id="listGroups"></div>
@@ -606,6 +674,7 @@ button.bookcard:active{transform:scale(.98)}
           <button type="button" class="chip" data-scope="all">전체</button>
           <button type="button" class="chip" data-scope="letter">알파벳</button>
           <button type="button" class="chip" data-scope="confused">헷갈리는 단어</button>
+          <button type="button" class="chip" data-scope="bookmark">북마크한 단어</button>
         </div>
         <div class="chiprow" id="quizLetterRow" role="group" aria-label="알파벳 선택" hidden></div>
 
@@ -613,6 +682,13 @@ button.bookcard:active{transform:scale(.98)}
         <div class="chiprow" id="dirChips" role="group" aria-labelledby="lblDir">
           <button type="button" class="chip" data-dir="e2k">영→한</button>
           <button type="button" class="chip" data-dir="k2e">한→영</button>
+        </div>
+
+        <p class="flabel" id="lblCount">문제 수</p>
+        <div class="chiprow" id="countChips" role="group" aria-labelledby="lblCount">
+          <button type="button" class="chip" data-qn="10">10문제</button>
+          <button type="button" class="chip" data-qn="25">25문제</button>
+          <button type="button" class="chip" data-qn="50">50문제</button>
         </div>
 
         <p class="quizinfo" id="quizInfo"></p>
@@ -638,7 +714,7 @@ button.bookcard:active{transform:scale(.98)}
           </div>
           <div class="qqrow">
             <p class="qq" id="quizQuestion"></p>
-            <button type="button" class="speakbtn" id="quizSpeak" aria-label="발음 듣기" hidden>🔊</button>
+            <button type="button" class="speakbtn" id="quizSpeak" aria-label="발음 듣기" hidden><svg class="wv" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.3" y="8.5" width="1.8" height="7" rx="0.9"/><rect x="3" y="5.5" width="1.8" height="13" rx="0.9"/><rect x="5.7" y="7" width="1.8" height="10" rx="0.9"/><rect x="8.4" y="5.5" width="1.8" height="13" rx="0.9"/><rect x="11.1" y="2.5" width="1.8" height="19" rx="0.9"/><rect x="13.8" y="1" width="1.8" height="22" rx="0.9"/><rect x="16.5" y="4" width="1.8" height="16" rx="0.9"/><rect x="19.2" y="8" width="1.8" height="8" rx="0.9"/><rect x="21.9" y="8.5" width="1.8" height="7" rx="0.9"/></svg></button>
           </div>
           <p class="qq-ipa" id="quizIpa" hidden></p>
         </div>
@@ -699,6 +775,8 @@ button.bookcard:active{transform:scale(.98)}
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<audio id="vocab-audio" preload="auto" playsinline src="assets/words.mp3"></audio>
+
 <script src="books.js"></script>
 <script>
 (function(){
@@ -726,7 +804,7 @@ function setBook(bookId){
   BOOK = b;
   BOOK_ID = b.id;
   WORDS = b.words.map(function(x, i){
-    return { i:i, w:x.w, ipa:x.ipa || '', p:x.p, pos:x.pos, m:x.m, letter:x.w.charAt(0).toUpperCase(), lw:x.w.toLowerCase(), lm:x.m.toLowerCase() };
+    return { i:i, w:x.w, ipa:x.ipa || '', p:x.p, pos:x.pos, m:x.m, ex:x.ex || '', exKo:x.ex_ko || '', letter:x.w.charAt(0).toUpperCase(), lw:x.w.toLowerCase(), lm:x.m.toLowerCase() };
   });
   BY_W = new Map();
   WORDS.forEach(function(x){ BY_W.set(x.w, x); });
@@ -740,11 +818,14 @@ const SS = window.sessionStorage;
 const UK = 'evi.u|';
 const SK = 'evi.s|';
 const WK = 'evi.w|';
+const BMK = 'evi.bm|';
+const LASTK = 'evi.last|';
+const LASTBOOKK = 'evi.lastbook|';
 const CUR_KEY = 'evi.cur';
 const SS_PREFIX = {
   book:'evi.ss.book|', tab:'evi.ss.tab|', alpha:'evi.ss.alpha|', idx:'evi.ss.idx|', hard:'evi.ss.hard|',
   order:'evi.ss.order|', seed:'evi.ss.seed|', search:'evi.ss.search|',
-  scope:'evi.ss.scope|', dir:'evi.ss.dir|', qletter:'evi.ss.qletter|'
+  scope:'evi.ss.scope|', dir:'evi.ss.dir|', qletter:'evi.ss.qletter|', cbm:'evi.ss.cbm|', lbm:'evi.ss.lbm|', qn:'evi.ss.qn|'
 };
 
 function lsGet(k){ try{ return LS.getItem(k); }catch(e){ return null; } }
@@ -770,10 +851,11 @@ function $(id){ return document.getElementById(id); }
 let UID = null;
 let STATUS = Object.create(null);
 let WRONG = Object.create(null);
+let BM = Object.create(null);
 let TAB = 'card';
-let LIST = { built:false, query:'', shown:0, groups:[], groupByLetter:new Map(), rowByWord:new Map(), jumpBtns:[] };
-const CARD = { alpha:'all', idx:0, hard:false, order:'seq', seed:1, flipped:false, lastWord:'' };
-const QUIZ = { scope:'all', letter:'A', dir:'e2k', phase:'setup', questions:[], qi:0, score:0, answered:false, picked:-1, roundWrong:[], roundSet:new Set(), source:'scope' };
+let LIST = { built:false, query:'', shown:0, bm:false, groups:[], groupByLetter:new Map(), rowByWord:new Map(), jumpBtns:[] };
+const CARD = { alpha:'all', idx:0, hard:false, bm:false, order:'seq', seed:1, flipped:false, lastWord:'', resumeWord:'' };
+const QUIZ = { scope:'all', letter:'A', dir:'e2k', n:10, phase:'setup', questions:[], qi:0, score:0, answered:false, picked:-1, roundWrong:[], roundSet:new Set(), source:'scope' };
 
 /* ── 저장 키 ── */
 /* 탭과 선택한 책은 사용자 단위, 카드/검색/퀴즈 화면 상태는 사용자+책 단위로 저장 */
@@ -786,8 +868,28 @@ function sset(key, val){ ssSet(ssKey(key), val === null || val === undefined ? n
 /* 학습 기록은 책마다 분리: evi.s|<uid>|<bookId>|<word> / evi.w|<uid>|<bookId>|<word> */
 function statusKey(uid, w){ return SK + uid + '|' + BOOK_ID + '|' + w; }
 function wrongKey(uid, w){ return WK + uid + '|' + BOOK_ID + '|' + w; }
+function bmKey(uid, w){ return BMK + uid + '|' + BOOK_ID + '|' + w; }
+function lastKey(uid, bookId){ return LASTK + uid + '|' + bookId; }
+function readLast(uid, bookId){
+  try{ const o = JSON.parse(lsGet(lastKey(uid, bookId)) || 'null'); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; }
+}
+function saveLast(pool){
+  if(!UID || !BOOK_ID) return;
+  const p = pool || cardPool();
+  const x = p[CARD.idx];
+  const rec = {
+    alpha:CARD.alpha, hard:CARD.hard ? 1 : 0, cbm:CARD.bm ? 1 : 0,
+    lbm:(typeof LIST !== 'undefined' && LIST.bm) ? 1 : 0,
+    order:CARD.order, seed:CARD.seed, idx:CARD.idx, word:x ? x.w : '', ts:Date.now()
+  };
+  lsSet(lastKey(UID, BOOK_ID), JSON.stringify(rec));
+  lsSet(LASTBOOKK + UID, BOOK_ID);
+}
 
-/* ── 발음 듣기 (Web Speech API) ── */
+/* ── 발음 듣기 (단어별 오디오 스프라이트 + Web Speech 폴백) ── */
+const WORD_AUDIO = {"about":[0.039,0.623],"accident":[0.772,0.709],"across":[1.591,0.655],"act":[2.356,0.457],"active":[2.922,0.626],"add":[3.658,0.442],"address":[4.21,0.591],"adult":[4.911,0.527],"adventure":[5.548,0.631],"advice":[6.289,0.581],"afraid":[6.98,0.528],"again":[7.619,0.418],"age":[8.147,0.432],"ago":[8.689,0.406],"agree":[9.205,0.41],"ahead":[9.725,0.477],"air":[10.312,0.324],"airport":[10.746,0.443],"alive":[11.299,0.519],"almost":[11.928,0.555],"alone":[12.593,0.444],"along":[13.147,0.467],"already":[13.723,0.573],"also":[14.406,0.572],"amazing":[15.088,0.811],"animal":[16.009,0.508],"another":[16.627,0.493],"area":[17.23,0.511],"arm":[17.851,0.583],"around":[18.544,0.601],"arrive":[19.255,0.599],"as":[19.964,0.649],"ask":[20.723,0.48],"at":[21.313,0.581],"aunt":[22.004,0.37],"autumn":[22.484,0.661],"away":[23.255,0.484],"baby":[23.849,0.43],"back":[24.389,0.353],"background":[24.853,0.596],"balloon":[25.559,0.482],"base":[26.151,0.445],"basket":[26.706,0.442],"beach":[27.258,0.4],"beautiful":[27.767,0.704],"because":[28.581,0.733],"become":[29.423,0.601],"beef":[30.134,0.497],"begin":[30.741,0.657],"behind":[31.507,0.732],"believe":[32.349,0.679],"below":[33.138,0.539],"beside":[33.787,0.661],"between":[34.558,0.629],"bill":[35.296,0.428],"blood":[35.835,0.443],"board":[36.388,0.508],"body":[37.006,0.467],"bone":[37.583,0.483],"boring":[38.176,0.559],"both":[38.845,0.362],"bottle":[39.317,0.477],"bottom":[39.904,0.486],"bowl":[40.5,0.442],"brave":[41.052,0.561],"break":[41.723,0.374],"bridge":[42.207,0.565],"bright":[42.882,0.501],"brush":[43.493,0.529],"building":[44.131,0.517],"burn":[44.758,0.436],"busy":[45.304,0.36],"but":[45.774,0.412],"button":[46.296,0.418],"by":[46.824,0.48],"calendar":[47.414,0.689],"call":[48.212,0.565],"calm":[48.887,0.449],"camera":[49.446,0.585],"campaign":[50.141,0.644],"can":[50.895,0.516],"care":[51.521,0.513],"careful":[52.144,0.619],"carry":[52.874,0.601],"cash":[53.584,0.515],"castle":[54.21,0.567],"celebrate":[54.886,0.594],"certain":[55.59,0.543],"chance":[56.244,0.67],"change":[57.024,0.641],"cheap":[57.774,0.557],"cheer":[58.441,0.445],"cheese":[58.996,0.602],"child":[59.708,0.604],"church":[60.422,0.552],"circle":[61.084,0.451],"clean":[61.646,0.655],"clear":[62.411,0.413],"clever":[62.934,0.575],"close":[63.619,0.472],"cloth":[64.201,0.415],"cloud":[64.726,0.623],"coffee":[65.459,0.598],"cold":[66.167,0.427],"collect":[66.704,0.591],"college":[67.405,0.653],"concert":[68.168,0.463],"connect":[68.741,0.694],"contest":[69.545,0.581],"control":[70.236,0.468],"cool":[70.814,0.514],"corner":[71.438,0.592],"cost":[72.141,0.578],"country":[72.828,0.609],"couple":[73.548,0.503],"cousin":[74.161,0.593],"cover":[74.864,0.475],"create":[75.449,0.678],"creative":[76.237,0.71],"cross":[77.057,0.608],"crown":[77.775,0.551],"cry":[78.436,0.578],"culture":[79.125,0.623],"curtain":[79.857,0.607],"customer":[80.574,0.651],"daily":[81.335,0.526],"dark":[81.971,0.447],"date":[82.528,0.441],"daughter":[83.079,0.495],"death":[83.684,0.363],"decide":[84.157,0.642],"deep":[84.909,0.38],"design":[85.399,0.598],"dessert":[86.107,0.416],"dialogue":[86.634,0.659],"diary":[87.403,0.532],"die":[88.045,0.439],"different":[88.594,0.405],"dirty":[89.108,0.377],"discuss":[89.596,0.637],"dish":[90.343,0.423],"divide":[90.876,0.564],"double":[91.549,0.372],"doughnut":[92.031,0.635],"dream":[92.776,0.446],"drive":[93.332,0.542],"drop":[93.984,0.414],"dry":[94.508,0.452],"during":[95.07,0.421],"each":[95.601,0.447],"ear":[96.158,0.39],"earth":[96.659,0.425],"east":[97.194,0.414],"easy":[97.718,0.43],"empty":[98.258,0.486],"end":[98.854,0.468],"enjoy":[99.432,0.588],"enough":[100.129,0.577],"enter":[100.817,0.484],"even":[101.41,0.464],"event":[101.984,0.685],"every":[102.779,0.478],"exam":[103.367,0.611],"excited":[104.088,0.635],"expensive":[104.833,0.762],"experience":[105.705,0.851],"fact":[106.666,0.442],"fail":[107.218,0.382],"fall":[107.71,0.42],"famous":[108.24,0.55],"fan":[108.899,0.452],"fantastic":[109.462,0.76],"far":[110.332,0.457],"favorite":[110.899,0.398],"feed":[111.407,0.412],"fever":[111.93,0.463],"field":[112.502,0.676],"fight":[113.288,0.608],"file":[114.006,0.566],"fill":[114.682,0.456],"film":[115.248,0.6],"finally":[115.958,0.575],"finger":[116.644,0.522],"fire":[117.275,0.423],"fish":[117.809,0.609],"fix":[118.528,0.552],"flag":[119.19,0.48],"floor":[119.78,0.536],"focus":[120.426,0.617],"follow":[121.153,0.475],"fool":[121.738,0.422],"forest":[122.27,0.573],"forget":[122.953,0.397],"form":[123.461,0.522],"free":[124.093,0.405],"fresh":[124.608,0.475],"full":[125.194,0.425],"fun":[125.728,0.432],"future":[126.271,0.65],"gentleman":[127.03,0.574],"get":[127.715,0.462],"gift":[128.287,0.458],"giraffe":[128.855,0.555],"glad":[129.52,0.484],"glass":[130.114,0.538],"glove":[130.763,0.542],"glue":[131.414,0.422],"goal":[131.946,0.379],"god":[132.436,0.435],"gold":[132.981,0.479],"grade":[133.57,0.471],"grass":[134.151,0.515],"ground":[134.776,0.558],"group":[135.445,0.401],"grow":[135.956,0.472],"guess":[136.538,0.476],"guide":[137.123,0.441],"gum":[137.674,0.441],"gym":[138.225,0.385],"habit":[138.721,0.504],"hand":[139.335,0.495],"handsome":[139.94,0.593],"hang":[140.643,0.477],"happen":[141.229,0.541],"hard":[141.88,0.474],"hate":[142.465,0.457],"have":[143.032,0.583],"head":[143.725,0.439],"headache":[144.273,0.561],"healthy":[144.944,0.544],"hear":[145.599,0.437],"heart":[146.145,0.479],"heat":[146.734,0.436],"heavy":[147.28,0.472],"here":[147.862,0.466],"hero":[148.438,0.558],"hike":[149.106,0.445],"hill":[149.661,0.413],"history":[150.184,0.581],"hobby":[150.875,0.506],"hold":[151.491,0.485],"holiday":[152.086,0.604],"honey":[152.8,0.577],"hot":[153.487,0.662],"hour":[154.259,0.562],"however":[154.931,0.705],"human":[155.746,0.618],"hungry":[156.474,0.659],"hunt":[157.242,0.639],"hurry":[157.991,0.601],"hurt":[158.702,0.491],"husband":[159.303,0.694],"if":[160.107,0.609],"image":[160.825,0.71],"important":[161.645,0.783],"information":[162.538,0.811],"interesting":[163.46,0.919],"invite":[164.489,0.652],"island":[165.251,0.613],"job":[165.973,0.608],"keep":[166.691,0.754],"key":[167.555,0.505],"kill":[168.17,0.471],"kind":[168.751,0.422],"knife":[169.282,0.662],"lady":[170.055,0.74],"lake":[170.905,0.616],"land":[171.631,0.742],"language":[172.482,0.812],"large":[173.405,0.71],"last":[174.225,0.603],"laugh":[174.938,0.629],"lazy":[175.677,0.657],"leaf":[176.445,0.531],"leave":[177.086,0.644],"lesson":[177.84,0.584],"let":[178.534,0.567],"lie":[179.211,0.542],"life":[179.862,0.524],"light":[180.497,0.56],"like":[181.167,0.564],"little":[181.841,0.487],"local":[182.438,0.541],"look":[183.09,0.527],"lose":[183.726,0.66],"loud":[184.497,0.592],"low":[185.199,0.478],"luck":[185.787,0.479],"mad":[186.376,0.509],"magic":[186.994,0.534],"mail":[187.638,0.418],"marathon":[188.166,0.675],"mark":[188.951,0.458],"marry":[189.519,0.467],"match":[190.096,0.552],"math":[190.758,0.501],"may":[191.37,0.418],"mean":[191.898,0.508],"meat":[192.516,0.485],"medal":[193.111,0.426],"medicine":[193.647,0.627],"member":[194.384,0.465],"memory":[194.959,0.486],"middle":[195.556,0.397],"mind":[196.062,0.494],"mirror":[196.667,0.495],"miss":[197.272,0.484],"model":[197.866,0.412],"moment":[198.388,0.742],"money":[199.24,0.49],"month":[199.839,0.483],"moon":[200.432,0.508],"mouth":[201.05,0.568],"move":[201.728,0.515],"museum":[202.353,0.589],"must":[203.051,0.527],"nation":[203.688,0.587],"nature":[204.385,0.527],"near":[205.022,0.439],"neck":[205.57,0.494],"neighbor":[206.175,0.503],"nervous":[206.788,0.606],"never":[207.504,0.464],"news":[208.077,0.6],"newspaper":[208.787,0.739],"noon":[209.637,0.533],"note":[210.28,0.464],"nothing":[210.854,0.55],"nurse":[211.514,0.567],"ocean":[212.191,0.464],"of":[212.765,0.495],"often":[213.37,0.512],"oil":[213.992,0.413],"online":[214.515,0.646],"only":[215.271,0.473],"or":[215.854,0.385],"order":[216.349,0.418],"other":[216.877,0.403],"outside":[217.391,0.613],"over":[218.114,0.442],"own":[218.666,0.422],"pack":[219.198,0.442],"page":[219.751,0.526],"paint":[220.386,0.43],"paper":[220.927,0.461],"parent":[221.498,0.493],"park":[222.101,0.438],"part":[222.648,0.455],"pass":[223.213,0.512],"past":[223.836,0.523],"pay":[224.469,0.348],"perfect":[224.927,0.553],"pet":[225.59,0.45],"phone":[226.15,0.83],"pick":[227.089,0.412],"piece":[227.611,0.498],"place":[228.22,0.541],"plane":[228.87,0.459],"plant":[229.44,0.529],"point":[230.079,0.458],"poor":[230.647,0.477],"popular":[231.234,0.636],"potato":[231.981,0.587],"power":[232.678,0.516],"practice":[233.304,0.702],"prepare":[234.116,0.527],"present":[234.753,0.548],"pretty":[235.411,0.363],"price":[235.884,0.545],"prince":[236.54,0.487],"print":[237.137,0.41],"prize":[237.657,0.724],"program":[238.491,0.626],"protect":[239.227,0.552],"puzzle":[239.888,0.503],"quickly":[240.501,0.583],"quiet":[241.193,0.505],"race":[241.808,0.573],"radio":[242.491,0.63],"real":[243.231,0.466],"reason":[243.807,0.616],"recycle":[244.533,0.645],"reduce":[245.287,0.567],"remember":[245.965,0.624],"rest":[246.699,0.548],"return":[247.356,0.623],"ribbon":[248.089,0.502],"rice":[248.701,0.486],"ride":[249.297,0.582],"right":[249.989,0.468],"ring":[250.567,0.493],"river":[251.17,0.51],"road":[251.79,0.541],"rock":[252.442,0.453],"rule":[253.005,0.489],"ruler":[253.603,0.492],"safe":[254.206,0.705],"sale":[255.02,0.638],"salt":[255.768,0.599],"same":[256.476,0.865],"sand":[257.451,0.539],"save":[258.1,0.588],"scared":[258.798,0.632],"score":[259.539,0.6],"secret":[260.249,0.646],"see":[261.005,0.588],"send":[261.703,0.536],"set":[262.349,0.485],"shape":[262.944,0.488],"share":[263.543,0.543],"ship":[264.196,0.401],"shock":[264.707,0.473],"shop":[265.29,0.453],"shoulder":[265.853,0.554],"shout":[266.517,0.482],"show":[267.109,0.524],"shy":[267.742,0.548],"side":[268.4,0.562],"simple":[269.072,0.482],"size":[269.664,0.511],"skin":[270.285,0.433],"sleepy":[270.828,0.431],"slow":[271.369,0.335],"smart":[271.813,0.476],"smile":[272.4,0.434],"snow":[272.944,0.464],"soft":[273.518,0.496],"sometimes":[274.124,0.708],"soon":[274.942,0.397],"soup":[275.449,0.372],"sour":[275.931,0.44],"south":[276.481,0.493],"space":[277.084,0.5],"special":[277.693,0.471],"speed":[278.275,0.439],"spend":[278.824,0.491],"spicy":[279.424,0.519],"spoon":[280.053,0.433],"sport":[280.597,0.465],"stage":[281.172,0.486],"stair":[281.768,0.652],"station":[282.53,0.673],"still":[283.313,0.531],"stone":[283.955,0.607],"straight":[284.672,0.607],"strange":[285.389,0.787],"street":[286.285,0.643],"strong":[287.038,0.677],"subject":[287.826,0.746],"subway":[288.681,0.626],"suddenly":[289.417,0.638],"sugar":[290.165,0.544],"sweet":[290.819,0.579],"tail":[291.508,0.425],"take":[292.043,0.434],"taste":[292.587,0.551],"than":[293.249,0.478],"then":[293.837,0.421],"thing":[294.368,0.459],"thirsty":[294.937,0.553],"throw":[295.601,0.45],"ticket":[296.161,0.498],"tie":[296.769,0.515],"time":[297.394,0.499],"tip":[298.003,0.561],"title":[298.674,0.513],"to":[299.298,0.487],"tonight":[299.895,0.536],"tooth":[300.541,0.492],"tour":[301.143,0.452],"tower":[301.706,0.455],"traditional":[302.271,0.648],"train":[303.029,0.433],"trash":[303.572,0.659],"truck":[304.34,0.483],"true":[304.933,0.45],"try":[305.494,0.482],"turn":[306.086,0.476],"twin":[306.673,0.521],"type":[307.304,0.472],"ugly":[307.885,0.484],"uniform":[308.479,0.629],"unique":[309.219,0.516],"useful":[309.845,0.571],"usually":[310.526,0.749],"vacation":[311.385,0.845],"view":[312.34,0.425],"village":[312.875,0.666],"voice":[313.651,0.569],"volunteer":[314.329,0.728],"wake":[315.167,0.448],"wall":[315.725,0.435],"want":[316.271,0.542],"war":[316.923,0.514],"waste":[317.547,0.601],"watch":[318.257,0.572],"water":[318.94,0.499],"watermelon":[319.549,0.736],"wave":[320.395,0.583],"way":[321.088,0.41],"weight":[321.608,0.534],"well":[322.252,0.42],"why":[322.782,0.495],"wife":[323.387,0.508],"wish":[324.004,0.476],"without":[324.591,0.57],"woman":[325.27,0.489],"wonderful":[325.869,0.655],"wood":[326.634,0.433],"worry":[327.178,0.507],"year":[327.795,0.524],"young":[328.429,0.546]};
+const SPEAK_SVG = '<svg class="wv" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.3" y="8.5" width="1.8" height="7" rx="0.9"/><rect x="3" y="5.5" width="1.8" height="13" rx="0.9"/><rect x="5.7" y="7" width="1.8" height="10" rx="0.9"/><rect x="8.4" y="5.5" width="1.8" height="13" rx="0.9"/><rect x="11.1" y="2.5" width="1.8" height="19" rx="0.9"/><rect x="13.8" y="1" width="1.8" height="22" rx="0.9"/><rect x="16.5" y="4" width="1.8" height="16" rx="0.9"/><rect x="19.2" y="8" width="1.8" height="8" rx="0.9"/><rect x="21.9" y="8.5" width="1.8" height="7" rx="0.9"/></svg>';
+const MARK_SVG = '<svg class="bmi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16.2 4.5 20.5V5A1.5 1.5 0 0 1 6 3.5z"/></svg>';
 let EN_VOICES = [];
 function refreshVoices(){
   try{
@@ -819,7 +921,7 @@ function pickEnglishVoice(){
   }
   return null;
 }
-function speakWord(text){
+function speakWithSynth(text){
   if(!text) return;
   try{
     if(typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function'){
@@ -838,12 +940,83 @@ function speakWord(text){
     synth.speak(u);
   }catch(e){ /* 발음을 지원하지 않는 환경에서도 앱은 그대로 동작 */ }
 }
+/* 단어 오디오 스프라이트 재생: words.mp3 안의 [start, start+dur] 구간만 재생 */
+let AUDIO_TIMER = 0, AUDIO_TOKEN = 0, AUDIO_BTN = null, AUDIO_END = 0, AUDIO_PENDING = -1;
+function vocabAudioEl(){ return $('vocab-audio'); }
+function clearSpeakMark(){ if(AUDIO_BTN){ AUDIO_BTN.classList.remove('playing'); AUDIO_BTN = null; } }
+function stopWordAudio(){
+  AUDIO_TOKEN++;
+  if(AUDIO_TIMER){ clearTimeout(AUDIO_TIMER); AUDIO_TIMER = 0; }
+  AUDIO_END = 0; AUDIO_PENDING = -1;
+  const a = vocabAudioEl();
+  if(a){ try{ a.pause(); }catch(e){} }
+  clearSpeakMark();
+}
+(function initAudio(){
+  const a = vocabAudioEl();
+  if(!a) return;
+  a.addEventListener('loadedmetadata', function(){
+    if(AUDIO_PENDING >= 0){ try{ a.currentTime = AUDIO_PENDING; }catch(e){} AUDIO_PENDING = -1; }
+  });
+  a.addEventListener('timeupdate', function(){
+    if(AUDIO_END > 0 && a.currentTime >= AUDIO_END){
+      AUDIO_END = 0;
+      if(AUDIO_TIMER){ clearTimeout(AUDIO_TIMER); AUDIO_TIMER = 0; }
+      try{ a.pause(); }catch(e){}
+      clearSpeakMark();
+      AUDIO_TOKEN++;
+    }
+  });
+})();
+function speakWord(text, btn){
+  if(!text) return;
+  const seg = WORD_AUDIO[text];
+  const a = vocabAudioEl();
+  if(seg && a){
+    stopWordAudio();
+    const start = seg[0], dur = seg[1];
+    const token = AUDIO_TOKEN;
+    AUDIO_END = start + dur;
+    if(a.readyState < 1) AUDIO_PENDING = start;
+    try{ a.currentTime = start; }catch(e){}
+    if(btn){ btn.classList.add('playing'); AUDIO_BTN = btn; }
+    AUDIO_TIMER = setTimeout(function(){
+      if(token !== AUDIO_TOKEN) return;
+      AUDIO_TIMER = 0; AUDIO_END = 0; AUDIO_TOKEN++;
+      try{ a.pause(); }catch(e){}
+      clearSpeakMark();
+    }, Math.round(dur * 1000) + 260);
+    let pr = null;
+    try{ pr = a.play(); }catch(e){ pr = null; }
+    if(pr && typeof pr.catch === 'function'){
+      pr.catch(function(){
+        if(token !== AUDIO_TOKEN) return;
+        if(AUDIO_TIMER){ clearTimeout(AUDIO_TIMER); AUDIO_TIMER = 0; }
+        AUDIO_END = 0; AUDIO_TOKEN++;
+        clearSpeakMark();
+        speakWithSynth(text);
+      });
+    }
+    return;
+  }
+  speakWithSynth(text);
+}
 function ipaLabel(x){ return (x && x.ipa) ? ('/' + x.ipa + '/') : ''; }
 function speakBtnEl(word, extraCls){
-  const b = el('button', 'speakbtn' + (extraCls ? ' ' + extraCls : ''), '🔊');
+  const b = el('button', 'speakbtn' + (extraCls ? ' ' + extraCls : ''));
   b.type = 'button';
+  b.innerHTML = SPEAK_SVG;
   b.setAttribute('data-say', word);
   b.setAttribute('aria-label', word + ' 발음 듣기');
+  return b;
+}
+function markBtnEl(word, extraCls){
+  const b = el('button', 'markbtn' + (extraCls ? ' ' + extraCls : ''));
+  b.type = 'button';
+  b.innerHTML = MARK_SVG;
+  b.setAttribute('data-bm', word);
+  b.setAttribute('aria-pressed', BM[word] ? 'true' : 'false');
+  b.setAttribute('aria-label', word + (BM[word] ? ' 북마크 해제' : ' 북마크'));
   return b;
 }
 
@@ -903,14 +1076,18 @@ function deleteUser(id){
   const exact = UK + id;
   const preS = SK + id + '|';
   const preW = WK + id + '|';
+  const preB = BMK + id + '|';
+  const preLast = LASTK + id + '|';
+  const lastBook = LASTBOOKK + id;
   const preSs = 'evi.ss.';
   const suf = '|' + id;
   const del = [];
   for(let i = 0; i < LS.length; i++){
     const k = LS.key(i);
-    if(k && (k === exact || k.indexOf(preS) === 0 || k.indexOf(preW) === 0)) del.push(k);
+    if(k && (k === exact || k === lastBook || (k === CUR_KEY && LS.getItem(k) === id) || k.indexOf(preS) === 0 || k.indexOf(preW) === 0 || k.indexOf(preB) === 0 || k.indexOf(preLast) === 0)) del.push(k);
   }
   del.forEach(lsDel);
+  if(lsGet(CUR_KEY) === id) lsDel(CUR_KEY);
   const delSs = [];
   for(let i = 0; i < SS.length; i++){
     const k = SS.key(i);
@@ -931,8 +1108,10 @@ function deleteUser(id){
 function loadUserState(){
   STATUS = Object.create(null);
   WRONG = Object.create(null);
+  BM = Object.create(null);
   const preS = SK + UID + '|' + BOOK_ID + '|';
   const preW = WK + UID + '|' + BOOK_ID + '|';
+  const preB = BMK + UID + '|' + BOOK_ID + '|';
   for(let i = 0; i < LS.length; i++){
     const k = LS.key(i);
     if(!k) continue;
@@ -944,6 +1123,9 @@ function loadUserState(){
       const w = k.slice(preW.length);
       const n = parseInt(LS.getItem(k), 10);
       if(BY_W.has(w)) WRONG[w] = isNaN(n) ? 1 : n;
+    } else if(k.indexOf(preB) === 0){
+      const w = k.slice(preB.length);
+      if(BY_W.has(w) && LS.getItem(k) === '1') BM[w] = 1;
     }
   }
 }
@@ -966,6 +1148,16 @@ function clearWrong(){
   Object.keys(WRONG).forEach(function(w){ lsDel(wrongKey(UID, w)); });
   WRONG = Object.create(null);
 }
+function toggleBookmark(w){
+  if(BM[w]){ delete BM[w]; lsDel(bmKey(UID, w)); }
+  else { BM[w] = 1; lsSet(bmKey(UID, w), '1'); }
+  return !!BM[w];
+}
+function countBookmarks(){
+  let n = 0;
+  WORDS.forEach(function(x){ if(BM[x.w]) n++; });
+  return n;
+}
 function countStatus(){
   let known = 0, confused = 0;
   WORDS.forEach(function(x){
@@ -978,35 +1170,48 @@ function countStatus(){
 
 /* ── 화면 상태 저장/복원 ── */
 function restoreBookState(){
-  const a = sg('alpha');
+  const last = readLast(UID, BOOK_ID);
+  function pick(key){
+    const v = sg(key);
+    if(v !== null && v !== undefined) return v;
+    if(last && last[key] !== undefined && last[key] !== null) return String(last[key]);
+    return null;
+  }
+  const a = pick('alpha');
   CARD.alpha = (a && a !== 'all' && LETTERS.indexOf(a) >= 0) ? a : 'all';
-  const ix = parseInt(sg('idx'), 10);
+  const ix = parseInt(pick('idx'), 10);
   CARD.idx = isNaN(ix) || ix < 0 ? 0 : ix;
-  CARD.hard = sg('hard') === '1';
-  CARD.order = sg('order') === 'shuffle' ? 'shuffle' : 'seq';
-  const sd = parseInt(sg('seed'), 10);
+  CARD.hard = pick('hard') === '1';
+  CARD.bm = pick('cbm') === '1';
+  CARD.order = pick('order') === 'shuffle' ? 'shuffle' : 'seq';
+  const sd = parseInt(pick('seed'), 10);
   CARD.seed = isNaN(sd) ? (Math.floor(Math.random() * 2147483646) + 1) : sd;
+  CARD.resumeWord = (last && typeof last.word === 'string') ? last.word : '';
   CARD.flipped = false;
   CARD.lastWord = '';
-  LIST = { built:false, query:(sg('search') || ''), shown:0, groups:[], groupByLetter:new Map(), rowByWord:new Map(), jumpBtns:LIST.jumpBtns };
+  const lbm = pick('lbm') === '1';
+  LIST = { built:false, query:(sg('search') || ''), shown:0, bm:lbm, groups:[], groupByLetter:new Map(), rowByWord:new Map(), jumpBtns:LIST.jumpBtns };
   $('listGroups').replaceChildren();
   $('searchInput').value = LIST.query;
   $('searchClear').hidden = !LIST.query;
 
   const sc = sg('scope');
-  QUIZ.scope = (sc === 'letter' || sc === 'confused' || sc === 'all') ? sc : 'all';
+  QUIZ.scope = (sc === 'letter' || sc === 'confused' || sc === 'bookmark' || sc === 'all') ? sc : 'all';
   const ql = sg('qletter');
   QUIZ.letter = (ql && LETTERS.indexOf(ql) >= 0) ? ql : LETTERS[0];
   QUIZ.dir = sg('dir') === 'k2e' ? 'k2e' : 'e2k';
+  const qn = parseInt(sg('qn'), 10);
+  QUIZ.n = (qn === 25 || qn === 50) ? qn : 10;
   QUIZ.phase = 'setup';
   QUIZ.source = 'scope';
   QUIZ.questions = []; QUIZ.qi = 0; QUIZ.score = 0; QUIZ.answered = false; QUIZ.picked = -1;
   QUIZ.roundWrong = []; QUIZ.roundSet = new Set();
 }
 function switchUser(id, initial){
+  stopWordAudio();
   UID = id;
-  ssSet(CUR_KEY, id);
-  const saved = ssGet(SS_PREFIX.book + id);
+  ssSet(CUR_KEY, id); lsSet(CUR_KEY, id);
+  const saved = ssGet(SS_PREFIX.book + id) || lsGet(LASTBOOKK + id);
   const hasBook = !!(saved && BOOK_BY_ID[saved]);
   setBook(hasBook ? saved : BOOKS[0].id);
   loadUserState();
@@ -1020,7 +1225,9 @@ function switchUser(id, initial){
 /* 홈 책장에서 책을 골라 그 책의 카드 화면으로 들어가기 */
 function openBook(bookId){
   if(!BOOK_BY_ID[bookId]) return;
+  stopWordAudio();
   ssSet(SS_PREFIX.book + UID, bookId);
+  lsSet(LASTBOOKK + UID, bookId);
   sset('book', bookId);
   setBook(bookId);
   loadUserState();
@@ -1068,11 +1275,65 @@ function updateBookBar(){
   $('bookBarTitle').textContent = BOOK.title;
   $('bookBarSub').textContent = BOOK.subtitle || (WORDS.length + '단어');
 }
+function findLastStudy(){
+  const bid = lsGet(LASTBOOKK + UID);
+  if(bid && BOOK_BY_ID[bid]){
+    const rec0 = readLast(UID, bid);
+    if(rec0) return { book:BOOK_BY_ID[bid], rec:rec0 };
+  }
+  let best = null, bestRec = null;
+  BOOKS.forEach(function(b){
+    const r = readLast(UID, b.id);
+    if(r && (!bestRec || (r.ts || 0) > (bestRec.ts || 0))){ best = b; bestRec = r; }
+  });
+  return bestRec ? { book:best, rec:bestRec } : null;
+}
+function poolForRecord(book, rec){
+  const ws = book.words.map(function(x, i){
+    return { i:i, w:x.w, ipa:x.ipa || '', p:x.p, pos:x.pos, m:x.m, ex:x.ex || '', exKo:x.ex_ko || '', letter:x.w.charAt(0).toUpperCase(), lw:x.w.toLowerCase(), lm:x.m.toLowerCase() };
+  });
+  const alpha = rec.alpha || 'all';
+  const hard = !!rec.hard;
+  const bm = !!rec.cbm;
+  const bmPre = BMK + UID + '|' + book.id + '|';
+  const stPre = SK + UID + '|' + book.id + '|';
+  const bmSet = {}, knownSet = {};
+  for(let i = 0; i < LS.length; i++){
+    const k = LS.key(i);
+    if(!k) continue;
+    if(k.indexOf(bmPre) === 0 && LS.getItem(k) === '1') bmSet[k.slice(bmPre.length)] = 1;
+    else if(k.indexOf(stPre) === 0 && LS.getItem(k) === 'known') knownSet[k.slice(stPre.length)] = 1;
+  }
+  let out = ws.filter(function(x){
+    if(alpha !== 'all' && x.letter !== alpha) return false;
+    if(hard && knownSet[x.w]) return false;
+    if(bm && !bmSet[x.w]) return false;
+    return true;
+  });
+  if(rec.order === 'shuffle') out = shuffleWithSeed(out, (parseInt(rec.seed, 10) || 1) >>> 0);
+  return out;
+}
+function renderResume(){
+  const rb = $('resumeBtn');
+  const last = findLastStudy();
+  if(!last){ rb.hidden = true; rb.removeAttribute('data-resume-book'); return; }
+  const pool = poolForRecord(last.book, last.rec);
+  if(!pool.length){ rb.hidden = true; rb.removeAttribute('data-resume-book'); return; }
+  let idx = last.rec.word ? pool.findIndex(function(x){ return x.w === last.rec.word; }) : -1;
+  if(idx < 0) idx = Math.min(pool.length - 1, Math.max(0, parseInt(last.rec.idx, 10) || 0));
+  const x = pool[idx];
+  const filterTxt = (last.rec.alpha && last.rec.alpha !== 'all') ? last.rec.alpha : '전체';
+  $('resumeWord').textContent = '이어하기 · ' + x.w + ' (' + filterTxt + ' · ' + (idx + 1) + '/' + pool.length + ')';
+  $('resumeSub').textContent = last.book.title + ' · 카드 암기에서 이어서 공부해요';
+  rb.setAttribute('data-resume-book', last.book.id);
+  rb.hidden = false;
+}
 function renderHome(){
   const grid = $('bookGrid');
   grid.replaceChildren();
   const u = getUser(UID);
   $('homeSub').textContent = (u ? u.name + ' 님, ' : '') + '공부할 책을 골라 보세요.';
+  renderResume();
   BOOKS.forEach(function(b){
     const st = bookStats(UID, b.id);
     const pct = st.total ? (st.known / st.total) * 100 : 0;
@@ -1135,6 +1396,7 @@ function cardPool(){
     const x = WORDS[i];
     if(CARD.alpha !== 'all' && x.letter !== CARD.alpha) continue;
     if(CARD.hard && STATUS[x.w] === 'known') continue;
+    if(CARD.bm && !BM[x.w]) continue;
     out.push(x);
   }
   return CARD.order === 'shuffle' ? shuffleWithSeed(out, CARD.seed) : out;
@@ -1154,10 +1416,16 @@ function updateHero(){
 }
 function renderCard(){
   const pool = cardPool();
+  if(CARD.resumeWord){
+    const ri = pool.findIndex(function(x){ return x.w === CARD.resumeWord; });
+    if(ri >= 0) CARD.idx = ri;
+    CARD.resumeWord = '';
+  }
   if(pool.length === 0){ CARD.idx = 0; }
   else if(CARD.idx >= pool.length){ CARD.idx = pool.length - 1; }
   if(CARD.idx < 0) CARD.idx = 0;
   sset('idx', CARD.idx);
+  saveLast(pool);
 
   updateHero();
 
@@ -1165,12 +1433,13 @@ function renderCard(){
     b.setAttribute('aria-pressed', b.getAttribute('data-alpha') === CARD.alpha ? 'true' : 'false');
   });
   $('hardToggle').setAttribute('aria-pressed', CARD.hard ? 'true' : 'false');
+  $('bmToggle').setAttribute('aria-pressed', CARD.bm ? 'true' : 'false');
   $('orderSeq').setAttribute('aria-pressed', CARD.order === 'seq' ? 'true' : 'false');
   $('orderShuffle').setAttribute('aria-pressed', CARD.order === 'shuffle' ? 'true' : 'false');
 
   let k = 0, c = 0;
   pool.forEach(function(x){ const s = STATUS[x.w]; if(s === 'known') k++; else if(s === 'confused') c++; });
-  const rangeLabel = (CARD.alpha === 'all' ? '전체' : CARD.alpha) + (CARD.hard ? ' · 모르는/헷갈리는 단어' : '');
+  const rangeLabel = (CARD.alpha === 'all' ? '전체' : CARD.alpha) + (CARD.hard ? ' · 모르는/헷갈리는 단어' : '') + (CARD.bm ? ' · 북마크' : '');
   $('cardMeta').textContent = rangeLabel + ' · ' + pool.length + '단어 · 외움 ' + k + ' · 헷갈림 ' + c;
 
   if(pool.length === 0){
@@ -1178,7 +1447,12 @@ function renderCard(){
     $('statusRow').hidden = true;
     $('navRow').hidden = true;
     $('cardEmpty').hidden = false;
-    if(CARD.hard){
+    if(CARD.bm){
+      $('cardEmptyImg').src = 'assets/p7_think.png';
+      $('cardEmptyTitle').textContent = '북마크한 단어가 없어요';
+      $('cardEmptyText').textContent = '카드나 단어장에서 북마크(🔖)를 눌러 모아 보세요.';
+      $('cardEmptyBtn').hidden = true;
+    } else if(CARD.hard){
       $('cardEmptyImg').src = 'assets/p3_sprout.png';
       $('cardEmptyTitle').textContent = '모르는/헷갈리는 단어가 없어요!';
       $('cardEmptyText').textContent = '이 범위는 다 외웠어요. 새싹이 났어요!';
@@ -1215,8 +1489,14 @@ function renderCard(){
   $('backIpa').hidden = !x.ipa;
   $('cardSpeak').setAttribute('data-say', x.w);
   $('cardSpeak').setAttribute('aria-label', x.w + ' 발음 듣기');
+  $('cardBm').setAttribute('data-bm', x.w);
+  $('cardBm').setAttribute('aria-pressed', BM[x.w] ? 'true' : 'false');
+  $('cardBm').setAttribute('aria-label', x.w + (BM[x.w] ? ' 북마크 해제' : ' 북마크'));
   $('cardPos').textContent = x.pos;
   $('cardMean').textContent = x.m;
+  $('cardEx').textContent = x.ex || '';
+  $('cardExKo').textContent = x.exKo || '';
+  $('cardExBox').hidden = !(x.ex || x.exKo);
   $('backPage').textContent = 'p.' + x.p;
 
   const st = STATUS[x.w] || '';
@@ -1294,12 +1574,19 @@ function buildList(){
     line.appendChild(el('span', 'wword', x.w));
     if(x.ipa) line.appendChild(el('span', 'wipa', ipaLabel(x)));
     line.appendChild(speakBtnEl(x.w));
+    line.appendChild(markBtnEl(x.w));
     const meta = el('span', 'wmeta');
     meta.appendChild(el('span', 'wpos', x.pos));
     meta.appendChild(el('span', 'wpage', 'p.' + x.p));
     line.appendChild(meta);
     main.appendChild(line);
     main.appendChild(el('p', 'wmean', x.m));
+    if(x.ex || x.exKo){
+      const ex = el('p', 'wex');
+      if(x.ex) ex.appendChild(el('span', 'wex-en', x.ex));
+      if(x.exKo) ex.appendChild(el('span', 'wex-ko', x.exKo));
+      main.appendChild(ex);
+    }
     const tog = el('div', 'wtog');
     ['known', 'confused'].forEach(function(st){
       const b = el('button', 'tbtn', st === 'known' ? '외움' : '헷갈림');
@@ -1340,12 +1627,13 @@ function syncListRow(w){
 }
 function applyListFilter(){
   if(!LIST.built) buildList();
+  $('listBmToggle').setAttribute('aria-pressed', LIST.bm ? 'true' : 'false');
   const q = LIST.query.trim().toLowerCase();
   let shown = 0;
   LIST.groups.forEach(function(g){
     let c = 0;
     g.rows.forEach(function(r){
-      const hit = !q || r.word.lw.indexOf(q) >= 0 || r.word.lm.indexOf(q) >= 0;
+      const hit = (!q || r.word.lw.indexOf(q) >= 0 || r.word.lm.indexOf(q) >= 0) && (!LIST.bm || !!BM[r.word.w]);
       r.el.hidden = !hit;
       if(hit) c++;
     });
@@ -1360,16 +1648,25 @@ function applyListFilter(){
   LIST.shown = shown;
   $('listEmpty').hidden = shown > 0;
   $('listGroups').hidden = shown === 0;
+  const emptyBox = $('listEmpty');
+  if(LIST.bm && !q){
+    emptyBox.querySelector('h3').textContent = '북마크한 단어가 없어요';
+    emptyBox.querySelector('p').textContent = '단어 행의 북마크 버튼을 눌러 모아 보세요.';
+  } else {
+    emptyBox.querySelector('h3').textContent = '찾는 단어가 없어요';
+    emptyBox.querySelector('p').textContent = '철자를 다시 확인하거나 다른 단어로 검색해 보세요.';
+  }
   updateListSummary();
   updateJumpActive();
 }
 function updateListSummary(){
   const c = countStatus();
+  const bmN = countBookmarks();
   const q = LIST.query.trim();
   if(q){
-    $('listSummary').textContent = '‘' + q + '’ 검색 결과 ' + (LIST.shown || 0) + '개 · 외움 ' + c.known + ' · 헷갈림 ' + c.confused;
+    $('listSummary').textContent = '‘' + q + '’ 검색 결과 ' + (LIST.shown || 0) + '개 · 외움 ' + c.known + ' · 헷갈림 ' + c.confused + ' · 북마크 ' + bmN;
   } else {
-    $('listSummary').textContent = '전체 ' + WORDS.length + '단어 · 외움 ' + c.known + ' · 헷갈림 ' + c.confused;
+    $('listSummary').textContent = (LIST.bm ? '북마크한 단어 ' + (LIST.shown || 0) + '개 · ' : '전체 ' + WORDS.length + '단어 · ') + '외움 ' + c.known + ' · 헷갈림 ' + c.confused + ' · 북마크 ' + bmN;
   }
 }
 function updateJumpActive(){
@@ -1391,6 +1688,21 @@ function updateJumpActive(){
   });
 }
 
+function syncBookmarks(w){
+  const pressed = BM[w] ? 'true' : 'false';
+  document.querySelectorAll('[data-bm="' + w + '"]').forEach(function(b){
+    b.setAttribute('aria-pressed', pressed);
+    b.setAttribute('aria-label', w + (BM[w] ? ' 북마크 해제' : ' 북마크'));
+  });
+  if(LIST.built){
+    const rec = LIST.rowByWord.get(w);
+    if(rec) rec.word = BY_W.get(w) || rec.word;
+  }
+  if(TAB === 'list' && LIST.bm) applyListFilter();
+  else updateListSummary();
+  if(TAB === 'quiz' && QUIZ.phase === 'setup') renderQuizSetup();
+}
+
 /* ── 퀴즈 ── */
 function shuffle(arr){
   const a = arr.slice();
@@ -1408,15 +1720,17 @@ function poolFromSource(source){
   if(source === 'round') return WORDS.filter(function(x){ return QUIZ.roundSet.has(x.w); });
   if(QUIZ.scope === 'letter') return WORDS.filter(function(x){ return x.letter === QUIZ.letter; });
   if(QUIZ.scope === 'confused') return WORDS.filter(function(x){ return STATUS[x.w] === 'confused'; });
+  if(QUIZ.scope === 'bookmark') return WORDS.filter(function(x){ return !!BM[x.w]; });
   return WORDS.slice();
 }
 function scopeLabel(){
   if(QUIZ.scope === 'letter') return QUIZ.letter + ' 알파벳';
   if(QUIZ.scope === 'confused') return '헷갈리는 단어';
+  if(QUIZ.scope === 'bookmark') return '북마크한 단어';
   return '전체';
 }
 function buildQuestions(pool){
-  const picked = shuffle(pool).slice(0, Math.min(10, pool.length));
+  const picked = shuffle(pool).slice(0, Math.min(QUIZ.n || 10, pool.length));
   return picked.map(function(x){
     const correctText = quizOptionText(x);
     const seen = new Set([correctText]);
@@ -1459,10 +1773,12 @@ function renderQuiz(){
 }
 function renderQuizSetup(){
   const c = countStatus();
+  const bmN = countBookmarks();
   document.querySelectorAll('#scopeChips [data-scope]').forEach(function(b){
     const sc = b.getAttribute('data-scope');
     if(sc === 'all') b.textContent = '전체 ' + WORDS.length;
     else if(sc === 'confused') b.textContent = '헷갈리는 단어 ' + c.confused;
+    else if(sc === 'bookmark') b.textContent = '북마크한 단어 ' + bmN;
     b.setAttribute('aria-pressed', sc === QUIZ.scope ? 'true' : 'false');
   });
   $('quizLetterRow').hidden = QUIZ.scope !== 'letter';
@@ -1472,18 +1788,24 @@ function renderQuizSetup(){
   document.querySelectorAll('#dirChips [data-dir]').forEach(function(b){
     b.setAttribute('aria-pressed', b.getAttribute('data-dir') === QUIZ.dir ? 'true' : 'false');
   });
+  document.querySelectorAll('#countChips [data-qn]').forEach(function(b){
+    b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-qn'), 10) === QUIZ.n ? 'true' : 'false');
+  });
   const pool = poolFromSource('scope');
   const info = $('quizInfo'), warn = $('quizWarn'), start = $('quizStart');
   if(!pool.length){
     info.hidden = true;
     warn.hidden = false;
-    warn.textContent = '헷갈려요로 표시한 단어가 없어요. 카드나 단어장에서 ‘헷갈려요’를 눌러 모아 보세요.';
+    warn.textContent = QUIZ.scope === 'bookmark' ? '북마크한 단어가 없어요. 카드나 단어장에서 북마크를 눌러 모아 보세요.'
+      : QUIZ.scope === 'confused' ? '헷갈려요로 표시한 단어가 없어요. 카드나 단어장에서 ‘헷갈려요’를 눌러 모아 보세요.'
+      : '이 범위에는 단어가 없어요.';
     start.disabled = true;
   } else {
     warn.hidden = true;
     info.hidden = false;
-    const n = Math.min(10, pool.length);
-    info.textContent = scopeLabel() + ' ' + pool.length + '단어 중 ' + n + '문제가 나와요 · ' + (QUIZ.dir === 'e2k' ? '영어 → 한국어 뜻' : '한국어 뜻 → 영어');
+    const n = Math.min(QUIZ.n || 10, pool.length);
+    const adj = pool.length < (QUIZ.n || 10) ? ' (단어가 ' + pool.length + '개라 ' + n + '문제로 조정)' : '';
+    info.textContent = scopeLabel() + ' ' + pool.length + '단어 · ' + n + '문제 출제' + adj + ' · ' + (QUIZ.dir === 'e2k' ? '영어 → 한국어 뜻' : '한국어 뜻 → 영어');
     start.disabled = false;
   }
   renderWrongBox();
@@ -1627,7 +1949,15 @@ function answerQuiz(i){
     msg = '아쉬워요! 정답은 ‘' + (QUIZ.dir === 'e2k' ? q.x.m : q.x.w) + '’ — ' + q.x.w + ipaPart + ' (' + q.x.pos + ', ' + q.x.m + ')';
     fb.appendChild(imgEl('assets/p5_cry.png', 'feed-img'));
   }
-  fb.appendChild(el('span', 'feed-text', msg));
+  const feedBody = el('div', 'feed-body');
+  feedBody.appendChild(el('span', 'feed-text', msg));
+  if(q.x.ex || q.x.exKo){
+    const fex = el('span', 'feed-ex');
+    if(q.x.ex) fex.appendChild(el('span', 'fx-en', q.x.ex));
+    if(q.x.exKo) fex.appendChild(el('span', 'fx-ko', q.x.exKo));
+    feedBody.appendChild(fex);
+  }
+  fb.appendChild(feedBody);
   fb.appendChild(speakBtnEl(q.x.w, 'speak-fb'));
   fb.hidden = false;
   $('quizScore').textContent = '맞힘 ' + QUIZ.score;
@@ -1836,10 +2166,18 @@ function rebuildStatic(){
 /* ── 이벤트 연결 ── */
 function bindEvents(){
   document.addEventListener('click', function(e){
+    const bmBtn = e.target && e.target.closest ? e.target.closest('[data-bm]') : null;
+    if(bmBtn){
+      e.stopPropagation();
+      const w = bmBtn.getAttribute('data-bm');
+      toggleBookmark(w);
+      syncBookmarks(w);
+      return;
+    }
     const b = e.target && e.target.closest ? e.target.closest('[data-say]') : null;
     if(!b) return;
     e.stopPropagation();
-    speakWord(b.getAttribute('data-say'));
+    speakWord(b.getAttribute('data-say'), b);
   });
   $('userBtn').addEventListener('click', openSheet);
   $('sheetBack').addEventListener('click', closeSheet);
@@ -1881,6 +2219,10 @@ function bindEvents(){
     openBook(c.getAttribute('data-book'));
   });
   $('bookChangeBtn').addEventListener('click', function(){ setTab('home', false); });
+  $('resumeBtn').addEventListener('click', function(){
+    const bid = $('resumeBtn').getAttribute('data-resume-book');
+    if(bid) openBook(bid);
+  });
 
   // 카드
   $('alphaChips').addEventListener('click', function(e){
@@ -1900,7 +2242,17 @@ function bindEvents(){
     CARD.hard = !CARD.hard;
     CARD.idx = 0;
     CARD.flipped = false;
+    CARD.resumeWord = '';
     sset('hard', CARD.hard ? '1' : '0');
+    sset('idx', 0);
+    renderCard();
+  });
+  $('bmToggle').addEventListener('click', function(){
+    CARD.bm = !CARD.bm;
+    CARD.idx = 0;
+    CARD.flipped = false;
+    CARD.resumeWord = '';
+    sset('cbm', CARD.bm ? '1' : '0');
     sset('idx', 0);
     renderCard();
   });
@@ -1952,6 +2304,12 @@ function bindEvents(){
     applyListFilter();
     $('searchInput').focus();
   });
+  $('listBmToggle').addEventListener('click', function(){
+    LIST.bm = !LIST.bm;
+    sset('lbm', LIST.bm ? '1' : '0');
+    saveLast();
+    applyListFilter();
+  });
   $('jumpBar').addEventListener('click', function(e){
     const b = e.target.closest('[data-jump]');
     if(!b || b.disabled) return;
@@ -1989,6 +2347,13 @@ function bindEvents(){
     sset('dir', QUIZ.dir);
     renderQuizSetup();
   });
+  $('countChips').addEventListener('click', function(e){
+    const b = e.target.closest('[data-qn]');
+    if(!b) return;
+    QUIZ.n = parseInt(b.getAttribute('data-qn'), 10) || 10;
+    sset('qn', QUIZ.n);
+    renderQuizSetup();
+  });
   $('quizStart').addEventListener('click', function(){ startQuiz('scope'); });
   $('quizQuit').addEventListener('click', function(){
     QUIZ.phase = 'setup'; QUIZ.source = 'scope';
@@ -2015,7 +2380,7 @@ function boot(){
     createUser('하율');
     users = listUsers();
   }
-  let cur = ssGet(CUR_KEY);
+  let cur = ssGet(CUR_KEY) || lsGet(CUR_KEY);
   if(!cur || !users.some(function(u){ return u.id === cur; })) cur = users[0].id;
   switchUser(cur, true);
   document.body.setAttribute('data-ready', '1');
