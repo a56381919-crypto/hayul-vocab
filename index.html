@@ -1101,7 +1101,7 @@ let WRONG = Object.create(null);
 let BM = Object.create(null);
 let TAB = 'card';
 let LIST = { built:false, query:'', shown:0, bm:false, groups:[], groupByLetter:new Map(), rowByWord:new Map(), jumpBtns:[] };
-const CARD = { alpha:'all', idx:0, hard:false, bm:false, order:'seq', seed:1, flipped:false, lastWord:'', resumeWord:'' };
+const CARD = { alpha:'all', idx:0, hard:false, bm:false, order:'seq', seed:1, flipped:false, lastWord:'', resumeWord:'', sessionPool:null };
 const QUIZ = { scope:'all', letter:'A', dir:'e2k', n:10, phase:'setup', questions:[], qi:0, score:0, answered:false, picked:-1, roundWrong:[], roundSet:new Set(), source:'scope' };
 
 /* ── 저장 키 ── */
@@ -1442,6 +1442,7 @@ function restoreBookState(){
   CARD.resumeWord = (last && typeof last.word === 'string') ? last.word : '';
   CARD.flipped = false;
   CARD.lastWord = '';
+  CARD.sessionPool = null;
   const lbm = pick('lbm') === '1';
   LIST = { built:false, query:(sg('search') || ''), shown:0, bm:lbm, groups:[], groupByLetter:new Map(), rowByWord:new Map(), jumpBtns:LIST.jumpBtns };
   $('listGroups').replaceChildren();
@@ -1643,7 +1644,7 @@ function shuffleWithSeed(arr, seed){
   }
   return out;
 }
-function cardPool(){
+function buildCardPool(){
   const out = [];
   for(let i = 0; i < WORDS.length; i++){
     const x = WORDS[i];
@@ -1654,6 +1655,20 @@ function cardPool(){
   }
   return CARD.order === 'shuffle' ? shuffleWithSeed(out, CARD.seed) : out;
 }
+/* '모르는/헷갈리는 단어만'·'북마크만' 필터는 상태가 바뀔 때마다 목록이 달라진다.
+ * 그런데 카드에서 '외웠어요'를 누르면 그 단어가 목록에서 곧바로 빠져, 보고 있던
+ * 카드가 다른 단어로 바뀌어 버리고(버튼이 안 눌린 것처럼 보이고), '이전'으로
+ * 방금 본 단어까지 되돌아갈 수 없었다. 그래서 필터가 켜져 있는 동안에는 학습을
+ * 시작할 때 만든 목록을 세션 내내 그대로 유지한다. 목록은 필터·순서를 바꾸거나
+ * 책/사용자를 바꿀 때(resetCardPool) 새로 만든다. */
+function cardPool(){
+  if(CARD.hard || CARD.bm){
+    if(!CARD.sessionPool) CARD.sessionPool = buildCardPool();
+    return CARD.sessionPool;
+  }
+  return buildCardPool();
+}
+function resetCardPool(){ CARD.sessionPool = null; }
 function updateHero(){
   const c = countStatus();
   $('knownCount').textContent = String(c.known);
@@ -1670,9 +1685,26 @@ function updateHero(){
 function renderCard(){
   const pool = cardPool();
   if(CARD.resumeWord){
-    const ri = pool.findIndex(function(x){ return x.w === CARD.resumeWord; });
-    if(ri >= 0) CARD.idx = ri;
+    const rw = CARD.resumeWord;
     CARD.resumeWord = '';
+    let ri = pool.findIndex(function(x){ return x.w === rw; });
+    if(ri < 0 && CARD.order !== 'shuffle'){
+      /* 이어할 단어가 필터에서 빠졌으면(그 사이 '외웠어요'를 누른 경우 등)
+       * 같은 순서에서 그 다음 남아 있는 단어부터 이어서 보여 준다. */
+      let oi = -1;
+      for(let i = 0; i < WORDS.length; i++){ if(WORDS[i].w === rw){ oi = i; break; } }
+      if(oi >= 0){
+        const inPool = {};
+        pool.forEach(function(x){ inPool[x.w] = 1; });
+        for(let i = oi + 1; i < WORDS.length; i++){
+          if(inPool[WORDS[i].w]){
+            for(let j = 0; j < pool.length; j++){ if(pool[j].w === WORDS[i].w){ ri = j; break; } }
+            break;
+          }
+        }
+      }
+    }
+    if(ri >= 0) CARD.idx = ri;
   }
   if(pool.length === 0){ CARD.idx = 0; }
   else if(CARD.idx >= pool.length){ CARD.idx = pool.length - 1; }
@@ -2486,6 +2518,7 @@ function bindEvents(){
     CARD.alpha = a;
     CARD.idx = 0;
     CARD.flipped = false;
+    resetCardPool();
     sset('alpha', a);
     sset('idx', 0);
     renderCard();
@@ -2496,6 +2529,7 @@ function bindEvents(){
     CARD.idx = 0;
     CARD.flipped = false;
     CARD.resumeWord = '';
+    resetCardPool();
     sset('hard', CARD.hard ? '1' : '0');
     sset('idx', 0);
     renderCard();
@@ -2505,6 +2539,7 @@ function bindEvents(){
     CARD.idx = 0;
     CARD.flipped = false;
     CARD.resumeWord = '';
+    resetCardPool();
     sset('cbm', CARD.bm ? '1' : '0');
     sset('idx', 0);
     renderCard();
@@ -2512,6 +2547,7 @@ function bindEvents(){
   $('orderSeq').addEventListener('click', function(){
     if(CARD.order === 'seq') return;
     CARD.order = 'seq'; CARD.idx = 0; CARD.flipped = false;
+    resetCardPool();
     sset('order', 'seq'); sset('idx', 0);
     renderCard();
   });
@@ -2520,6 +2556,7 @@ function bindEvents(){
     CARD.order = 'shuffle';
     CARD.seed = Math.floor(Math.random() * 2147483646) + 1;
     CARD.idx = 0; CARD.flipped = false;
+    resetCardPool();
     sset('order', 'shuffle'); sset('seed', CARD.seed); sset('idx', 0);
     renderCard();
   });
@@ -2538,6 +2575,7 @@ function bindEvents(){
   $('btnNext').addEventListener('click', function(){ moveCard(1); });
   $('cardEmptyBtn').addEventListener('click', function(){
     CARD.hard = false; CARD.idx = 0; CARD.flipped = false;
+    resetCardPool();
     sset('hard', '0'); sset('idx', 0);
     renderCard();
   });
